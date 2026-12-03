@@ -1,0 +1,1492 @@
+[
+  {
+    "id": "salchipapa-clasica",
+    "category": "Salchipapas",
+    "name": "Clásica",
+    "description": "Hot dog ahumado, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 800
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-huevo",
+    "category": "Salchipapas",
+    "name": "Salchi con huevo",
+    "description": "Hot dog ahumado, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1000
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-chorizo",
+    "category": "Salchipapas",
+    "name": "Salchi chorizo",
+    "description": "Hot dog ahumado, chorizo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1200
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-burguer",
+    "category": "Salchipapas",
+    "name": "Salchi burguer",
+    "description": "Hot dog ahumado, carne, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-royal",
+    "category": "Salchipapas",
+    "name": "Salchi royal",
+    "description": "Hot dog ahumado, queso, huevo, jamón, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-a-lo-pobre",
+    "category": "Salchipapas",
+    "name": "Salchi a lo pobre",
+    "description": "Hot dog ahumado, plátano, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-pollo",
+    "category": "Salchipapas",
+    "name": "Salchi pollo",
+    "description": "Hot dog ahumado, pollo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "en-trozos",
+        "label": "En trozos",
+        "priceCents": 1500
+      },
+      {
+        "id": "deshilachado",
+        "label": "Deshilachado",
+        "priceCents": 1500
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "salchi-mix",
+    "category": "Salchipapas",
+    "name": "Salchi mix",
+    "description": "Hot dog ahumado, chorizo, huevo, queso, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "ta-k-salchi",
+    "category": "Salchipapas",
+    "name": "Ta K Salchi",
+    "description": "Hot dog ahumado, jamón, pollo en trozos, carne, chorizo, queso, huevo, tocino y papas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 2500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-hueso",
+    "category": "Salchi-Broster",
+    "name": "Salchi hueso",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1200
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-ala",
+    "category": "Salchi-Broster",
+    "name": "Salchi ala",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-pierna",
+    "category": "Salchi-Broster",
+    "name": "Salchi pierna",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-muslo",
+    "category": "Salchi-Broster",
+    "name": "Salchi muslo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-pecho",
+    "category": "Salchi-Broster",
+    "name": "Salchi pecho",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "enchilada-hot-dog",
+    "category": "Enchiladas",
+    "name": "Hot dog ahumado",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1100
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "enchilada-chorizo",
+    "category": "Enchiladas",
+    "name": "Chorizo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1200
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "enchilada-carne",
+    "category": "Enchiladas",
+    "name": "Carne",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "enchilada-pollo",
+    "category": "Enchiladas",
+    "name": "Pollo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "en-trozos",
+        "label": "En trozos",
+        "priceCents": 1600
+      },
+      {
+        "id": "deshilachado",
+        "label": "Deshilachado",
+        "priceCents": 1600
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "enchilada-especial",
+    "category": "Enchiladas",
+    "name": "Especial Ta K Rico",
+    "description": "Carne, chorizo, jamón, hot dog, tocino, queso, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 2000
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "filete-plancha",
+    "category": "Filetes y Nuggets",
+    "name": "Filete a la plancha",
+    "description": "Filete a la plancha, papas, ensalada y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1600
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "filete-a-lo-pobre",
+    "category": "Filetes y Nuggets",
+    "name": "Filete a lo pobre",
+    "description": "Filete de pollo, plátano, huevo, papas, ensalada y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 2000
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "nuggets",
+    "category": "Filetes y Nuggets",
+    "name": "Nuggets",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-nuggets",
+    "category": "Filetes y Nuggets",
+    "name": "Salchi nuggets",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "royal-nuggets",
+    "category": "Filetes y Nuggets",
+    "name": "Royal nuggets",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pollo-crujiente-papas",
+    "category": "Filetes y Nuggets",
+    "name": "Pollo crujiente con papas",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "2-piezas",
+        "label": "2 piezas",
+        "priceCents": 1800
+      },
+      {
+        "id": "4-piezas",
+        "label": "4 piezas",
+        "priceCents": 3400
+      },
+      {
+        "id": "6-piezas",
+        "label": "6 piezas",
+        "priceCents": 4200
+      },
+      {
+        "id": "8-piezas",
+        "label": "8 piezas",
+        "priceCents": 5500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pan-pollo",
+    "category": "Hamburguesas",
+    "name": "Pan con pollo",
+    "description": "Pollo deshilachado, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 750
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hamburguesa-filete",
+    "category": "Hamburguesas",
+    "name": "Filete de pollo",
+    "description": "Filete de pollo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1100
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hamburguesa-chorizo",
+    "category": "Hamburguesas",
+    "name": "Clásica de chorizo",
+    "description": "Chorizo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1000
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hamburguesa-carne",
+    "category": "Hamburguesas",
+    "name": "Clásica de carne",
+    "description": "Carne, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1100
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "cheese",
+    "category": "Hamburguesas",
+    "name": "Cheese",
+    "description": "Carne, queso, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "royal-pollo",
+    "category": "Hamburguesas",
+    "name": "Royal de pollo",
+    "description": "Pollo deshilachado, queso, jamón, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "royal-chorizo",
+    "category": "Hamburguesas",
+    "name": "Royal de chorizo",
+    "description": "Chorizo, queso, jamón, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "royal-carne",
+    "category": "Hamburguesas",
+    "name": "Royal de carne",
+    "description": "Carne, queso, jamón, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "royal-filete",
+    "category": "Hamburguesas",
+    "name": "Royal de filete",
+    "description": "Filete, jamón, queso, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hawaiana",
+    "category": "Hamburguesas",
+    "name": "Hawaiana",
+    "description": "Carne, piña, jamón, queso, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hamburguesa-pollo-crujiente",
+    "category": "Hamburguesas",
+    "name": "Pollo crujiente",
+    "description": "Pollo crujiente, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "royal-crujiente",
+    "category": "Hamburguesas",
+    "name": "Royal crujiente",
+    "description": "Pollo crujiente, jamón, queso, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1600
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "bacon-cheese",
+    "category": "Hamburguesas",
+    "name": "Bacon cheese",
+    "description": "Carne, tocino, queso, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "hamburguesa-a-lo-pobre",
+    "category": "Hamburguesas",
+    "name": "A lo pobre",
+    "description": "Carne, huevo, plátano, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "chori-burguer",
+    "category": "Hamburguesas",
+    "name": "Chori burguer",
+    "description": "Carne, chorizo, jamón, queso, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "doble-burguer",
+    "category": "Hamburguesas",
+    "name": "Doble burguer",
+    "description": "Dos carnes, jamón, queso, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "ta-k-burguer",
+    "category": "Hamburguesas",
+    "name": "Ta K Burguer",
+    "description": "Carne, chorizo, jamón, tocino, queso, huevo, papas y cremas",
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 2000
+      }
+    ],
+    "sauces": [
+      "Mayonesa",
+      "Ketchup",
+      "Mostaza",
+      "Golf",
+      "Ají pollero",
+      "BBQ",
+      "Cabanossi",
+      "Tártara",
+      "Aceituna"
+    ]
+  },
+  {
+    "id": "broster-huesito",
+    "category": "Broster",
+    "name": "Huesito",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 900
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "broster-alita",
+    "category": "Broster",
+    "name": "Alita",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1000
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "broster-pierna",
+    "category": "Broster",
+    "name": "Pierna",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1100
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "broster-muslo",
+    "category": "Broster",
+    "name": "Muslo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "broster-pecho",
+    "category": "Broster",
+    "name": "Pecho",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "salchi-chaufa",
+    "category": "Mostrazos",
+    "name": "Salchi con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "huesito-chaufa",
+    "category": "Mostrazos",
+    "name": "Huesito con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "alita-chaufa",
+    "category": "Mostrazos",
+    "name": "Alita con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1600
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pierna-chaufa",
+    "category": "Mostrazos",
+    "name": "Pierna con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1600
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "muslo-chaufa",
+    "category": "Mostrazos",
+    "name": "Muslo con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pecho-chaufa",
+    "category": "Mostrazos",
+    "name": "Pecho con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1800
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "chaufa-pollo",
+    "category": "Extras",
+    "name": "Chaufa de pollo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "personal",
+        "label": "Personal",
+        "priceCents": 1600
+      },
+      {
+        "id": "familiar",
+        "label": "Familiar",
+        "priceCents": 3000
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "chaufa-carne",
+    "category": "Extras",
+    "name": "Chaufa de carne",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "personal",
+        "label": "Personal",
+        "priceCents": 1900
+      },
+      {
+        "id": "familiar",
+        "label": "Familiar",
+        "priceCents": 3500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "caldo-con-presa",
+    "category": "Extras",
+    "name": "Caldo de gallina con presa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "caldo-sin-presa",
+    "category": "Extras",
+    "name": "Caldo de gallina sin presa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 1000
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "papa-rellena",
+    "category": "Extras",
+    "name": "Papa rellena",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "papa-rellena-chaufa",
+    "category": "Extras",
+    "name": "Papa rellena con chaufa",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 900
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "tequenos-queso",
+    "category": "Extras",
+    "name": "Tequeños de queso",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "4-unidades",
+        "label": "4 unidades",
+        "priceCents": 300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "chicha",
+    "category": "Bebidas",
+    "name": "Chicha",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "personal",
+        "label": "Personal",
+        "priceCents": 250
+      },
+      {
+        "id": "1-l",
+        "label": "1 L",
+        "priceCents": 700
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "gaseosa-600",
+    "category": "Bebidas",
+    "name": "Gaseosa descartable 600 ml",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "inca-kola",
+        "label": "Inca Kola",
+        "priceCents": 400
+      },
+      {
+        "id": "coca-cola",
+        "label": "Coca-Cola",
+        "priceCents": 400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pepsi-jumbo",
+    "category": "Bebidas",
+    "name": "Gaseosa jumbo Pepsi",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "pepsi-1-l",
+    "category": "Bebidas",
+    "name": "Gaseosa Pepsi 1 L",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 600
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "gaseosa-1-l",
+    "category": "Bebidas",
+    "name": "Gaseosa 1 L",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "inca-kola",
+        "label": "Inca Kola",
+        "priceCents": 1100
+      },
+      {
+        "id": "coca-cola",
+        "label": "Coca-Cola",
+        "priceCents": 1100
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "gaseosa-1-5-l",
+    "category": "Bebidas",
+    "name": "Gaseosa 1.5 L",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "inca-kola",
+        "label": "Inca Kola",
+        "priceCents": 1100
+      },
+      {
+        "id": "coca-cola",
+        "label": "Coca-Cola",
+        "priceCents": 1100
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-queso",
+    "category": "Adicionales",
+    "name": "Queso",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 150
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-jamon",
+    "category": "Adicionales",
+    "name": "Jamón",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 150
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-huevo",
+    "category": "Adicionales",
+    "name": "Huevo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 250
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-tocino",
+    "category": "Adicionales",
+    "name": "Tocino",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-platano",
+    "category": "Adicionales",
+    "name": "Plátano",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-pina",
+    "category": "Adicionales",
+    "name": "Piña",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 300
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-hot-dog",
+    "category": "Adicionales",
+    "name": "Hot dog ahumado",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-chorizo",
+    "category": "Adicionales",
+    "name": "Chorizo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 400
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-carne",
+    "category": "Adicionales",
+    "name": "Carne",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-filete",
+    "category": "Adicionales",
+    "name": "Filete de pollo",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 500
+      }
+    ],
+    "sauces": []
+  },
+  {
+    "id": "adicional-pollo",
+    "category": "Adicionales",
+    "name": "Pollo deshilachado",
+    "description": null,
+    "imageUrl": null,
+    "presentations": [
+      {
+        "id": "unica",
+        "label": null,
+        "priceCents": 500
+      }
+    ],
+    "sauces": []
+  }
+]

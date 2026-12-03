@@ -1,0 +1,31 @@
+{
+  "name": "takrico-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "test": "node --test",
+    "seed:admin": "node --env-file-if-exists=.env scripts/seed-admin.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.0.0",
+    "jose": "^6.2.19",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.0.0",
+    "sharp": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.0.0",
+    "typescript": "^5.9.0"
+  }
+}

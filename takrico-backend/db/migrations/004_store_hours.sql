@@ -1,0 +1,5 @@
+BEGIN;
+ALTER TABLE store_settings
+  ADD COLUMN opens_at time NOT NULL DEFAULT '20:00',
+  ADD COLUMN closes_at time NOT NULL DEFAULT '03:00';
+COMMIT;
