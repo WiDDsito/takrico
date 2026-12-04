@@ -78,7 +78,7 @@ export function createIAM(pool: Pool, secret: string, origin: string) {
       }
       if (++attempt.count > 10) return reply.code(429).send({ code: 'TOO_MANY_ATTEMPTS' })
       const { username, password } = request.body
-      const { rows } = await pool.query('SELECT id,password_hash FROM users WHERE username=$1', [username])
+      const { rows } = await pool.query('SELECT id,password_hash FROM users WHERE username=$1 OR username=$2 ORDER BY (username=$1) DESC LIMIT 1', [username, username.trim()])
       if (!await bcrypt.compare(password, rows[0]?.password_hash ?? dummyHash) || !rows[0] || bcrypt.truncates(password)) {
         return reply.code(401).send({ code: 'INVALID_CREDENTIALS' })
       }

@@ -47,7 +47,7 @@ Vite redirige las solicitudes de `/api` al puerto `3000`. Si la API escucha en o
 
 ## Cuentas y pedidos
 
-- En una instalación sin administradores, configura `ADMIN_SETUP_CODE` para crear la primera cuenta desde el navegador. También puedes configurar `ADMIN_USERNAME` y ejecutar `npm run seed:admin` desde el backend. El comando solicita la contraseña si se ejecuta en una terminal interactiva.
+- Puedes configurar `ADMIN_USERNAME` y ejecutar `npm run seed:admin` desde el backend. El comando solicita la contraseña si se ejecuta en una terminal interactiva.
 - Las cuentas siguientes se crean con una invitación válida o una sesión administrativa. El registro inicia sesión automáticamente y abre el panel. Las invitaciones vencen en 24 horas.
 - Los enlaces de recuperación vencen en 30 minutos. En desarrollo local pueden aparecer en la consola del backend si falta SMTP. Consulta la configuración de correo en la [guía del backend](takrico-backend/README.md).
 - El carrito registra el pedido y abre WhatsApp con su referencia. En **Mi pedido**, el cliente consulta su estado con el código recibido o recupera el último pedido del dispositivo. Los cambios de etapa se transmiten mediante SSE.

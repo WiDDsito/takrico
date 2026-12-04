@@ -93,4 +93,4 @@ Aplica las migraciones 006 y 007 después de la 005. El rol SQL del backend nece
 
 En /admin/forgot-password se solicita un enlace de 30 minutos. Para desarrollo local con ADMIN_ORIGIN en loopback, el servidor escribe el enlace en su consola cuando no dispone de entrega SMTP para el usuario. En producción configura SMTP_URL y SMTP_FROM. Las cuentas con correo como usuario reciben el enlace allí. Configura ADMIN_RECOVERY_EMAIL para la cuenta base indicada por ADMIN_USERNAME. Las demás cuentas con usuario sin correo requieren un canal de recuperación configurado antes de usar SMTP. El restablecimiento invalida las sesiones y enlaces anteriores.
 
-En instalaciones vacías configura ADMIN_SETUP_CODE con un secreto aleatorio de al menos 32 bytes. La opción de configuración inicial en /admin/login permite crear el primer administrador.
+En instalaciones vacías usa `npm run seed:admin` para crear el primer administrador.

@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import nodemailer from 'nodemailer'
 import type { FastifyInstance } from 'fastify'
@@ -67,17 +67,6 @@ export function registerAccess(app:FastifyInstance,pool:Pool,iam:ReturnType<type
       return generated
     })
     return reply.header('Set-Cookie',session.cookie).code(201).send(session.body)
-  })
-  app.get('/setup-status',async()=>({requiresSetup:!(await pool.query("SELECT 1 FROM users WHERE role='ADMIN' LIMIT 1")).rowCount}))
-  app.post<{Body:{username:string;password:string;code:string}}>('/setup',{schema:{body:object({username,password,code:{type:'string',maxLength:256}})}},async(req,reply)=>{
-    await transaction(pool,async db=>{
-      await db.query('SELECT pg_advisory_xact_lock(68124071)')
-      if((await db.query("SELECT 1 FROM users WHERE role='ADMIN' LIMIT 1")).rowCount) throw fail(403,'SETUP_CLOSED')
-      const secret=process.env.ADMIN_SETUP_CODE
-      if(!secret || !timingSafeEqual(Buffer.from(digest(secret)),Buffer.from(digest(req.body.code)))) throw fail(403,'INVALID_CODE')
-      await createUser(db,req.body.username,req.body.password)
-    })
-    return reply.code(201).send({created:true})
   })
   app.post<{Body:{email?:string}}>('/invitations',{onRequest:guard,schema:{body:{type:'object',additionalProperties:false,properties:{email:{type:'string',format:'email',maxLength:100}}}}},async(req,reply)=>{
     const value=randomBytes(32).toString('hex')
