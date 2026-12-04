@@ -10,7 +10,7 @@ export function App() {
   const path = location.pathname.replace(/\/$/, '')
   if (path === '/admin' || path.startsWith('/admin/')) {
     document.title = 'Ta K Rico · Administración'
-    if (path === '/admin/register') return <Register/>
+    if (path === '/admin/register' || path === '/admin/signup') return <Register/>
     const views = {'/admin/login':'login','/admin/invite':'invite','/admin/forgot-password':'forgot','/admin/reset-password':'reset'} as const
     const view = views[path as keyof typeof views]
     if (view) return <Access initial={view}/>
