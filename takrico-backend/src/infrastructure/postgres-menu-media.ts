@@ -10,7 +10,7 @@ export function postgresMenuMedia(pool: Pool): MenuMedia {
       try {
         const pipeline = sharp(input, { limitInputPixels: 25_000_000, failOn: 'warning' })
         const { format } = await pipeline.metadata()
-        if (format !== 'jpeg' && format !== 'png' && format !== 'webp' && format !== 'heif') return null
+        if (!format || !['jpeg', 'png', 'webp', 'heif', 'avif'].includes(format)) return null
         return await pipeline.autoOrient()
           .resize(1400, 1400, { fit: 'inside', withoutEnlargement: true })
           .webp({ quality: 83 })
@@ -23,9 +23,11 @@ export function postgresMenuMedia(pool: Pool): MenuMedia {
       const checksum = createHash('sha256').update(image).digest('hex')
       const { rows } = await pool.query<{ id: string }>(`
         INSERT INTO menu_media (checksum, image_bytes) VALUES ($1, $2)
-        ON CONFLICT (checksum) DO UPDATE SET checksum = EXCLUDED.checksum RETURNING id
+        ON CONFLICT (checksum) DO NOTHING RETURNING id
       `, [checksum, image])
-      const saved = rows[0]
+      const saved = rows[0] ?? (await pool.query<{ id: string }>(
+        'SELECT id FROM menu_media WHERE checksum = $1', [checksum],
+      )).rows[0]
       if (!saved) throw new Error('Image could not be saved')
       return saved.id
     },

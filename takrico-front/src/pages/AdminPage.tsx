@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { money, slug } from '../shared/format'
 import type { Store } from '../features/store/types'
+import { menuCategories } from '../features/catalog/categories'
+import { CategoryFilters } from '../features/catalog/CategoryFilters'
 import type { AdminProduct } from '../features/catalog-admin/types'
 import { getAdminStore, updateStore } from '../features/store/service'
 import { listProducts, updateProduct } from '../features/catalog-admin/service'
@@ -21,6 +23,7 @@ export function Dashboard() {
   const [active, setActive] = useState<AdminProduct>()
   const [view, setView] = useState<'orders' | 'products' | 'store'>('orders')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
 
@@ -28,6 +31,7 @@ export function Dashboard() {
     const [local, catalog] = await Promise.all([getAdminStore(), listProducts()])
     setStore(local)
     setProducts(catalog.products)
+    setCategory(current => catalog.products.some(product => product.category === current) ? current : '')
     setSession('ready')
     setError('')
   }
@@ -81,8 +85,16 @@ export function Dashboard() {
   if (session === 'error') return <main className="shell"><p role="alert">El dashboard no está disponible.</p><button onClick={() => void checkSession()}>Reintentar</button></main>
   if (session !== 'ready' || !store) return <main className="shell">Panel no disponible.</main>
 
-  const categories = [...new Set(products.map((product) => product.category))]
-  const filtered = products.filter((product) => !query.trim() || slug(product.name + ' ' + product.category).includes(slug(query)))
+  const productCategories = [...new Set(products.map(product => product.category))]
+  const categories = [
+    ...menuCategories.filter(option => productCategories.includes(option)),
+    ...productCategories.filter(option => !menuCategories.includes(option)).sort((a, b) => a.localeCompare(b, 'es')),
+  ]
+  const search = slug(query)
+  const filtered = products.filter(product =>
+    (!category || product.category === category) &&
+    (!search || slug(product.name + ' ' + product.category).includes(search)),
+  )
   return <>
     <header className="site-header"><div className="shell topbar"><a className="wordmark" href="/">Ta K Rico<span>.</span></a>
       <div className="button-row"><a href="/">Ver carta ↗</a><button type="button" onClick={() => void logout()}>Cerrar sesión</button></div>
@@ -107,6 +119,10 @@ export function Dashboard() {
               <button className="primary" type="button" onClick={() => { setActive(newProduct); setError('') }}>Nuevo producto</button>
               {active && <button type="button" onClick={() => setActive(undefined)}>Cerrar edición</button>}
             </div>
+            {categories.length > 0 && <CategoryFilters categories={categories} selected={category} onSelect={setCategory} showAll />}
+            {!filtered.length && <p role="status">{products.length
+              ? 'No hay productos que coincidan con los filtros.'
+              : 'Todavía no hay productos.'}</p>}
             <ul>{filtered.map((product) => <li key={product.id}>
               <div>{product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" />}
                 <div><strong>{product.name}</strong><small>{product.category} · {product.isAvailable ? 'Visible' : 'Oculto'}</small>

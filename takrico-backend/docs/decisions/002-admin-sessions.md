@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aplicado para el backend de Ta K Rico.
+Reemplazado (Superseded) por [ADR 003 · IAM con JWT y refresh rotativo](003-iam-jwt-refresh.md).
 
 ## Contexto
 

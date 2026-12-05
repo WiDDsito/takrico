@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19"
+  },
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix takrico-backend run build && npm --prefix takrico-front run build",
+    "start": "node --env-file-if-exists=takrico-backend/.env --env-file-if-exists=.env.local takrico-backend/dist/main.js"
+  }
+}

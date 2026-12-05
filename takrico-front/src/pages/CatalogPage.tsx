@@ -9,15 +9,14 @@ import { getMenu } from '../features/catalog/service'
 import { getStore } from '../features/store/service'
 import { remember } from '../features/orders/orders'
 import { useCart } from '../features/pickup/useCart'
+import { categoryLabel, menuCategories } from '../features/catalog/categories'
+import { CategoryFilters } from '../features/catalog/CategoryFilters'
 import { ProductEntry } from '../features/catalog/ProductEntry'
 import { Hero, Featured } from '../features/catalog/Showcase'
 import referenceMenu from '../features/catalog/menuSeed.json'
 import type { Store } from '../features/store/types'
 import type { Menu } from '../features/catalog/types'
 import type { Item, Payment } from '../features/pickup/types'
-const order = ['Salchipapas', 'Hamburguesas', 'Broster', 'Salchi-Broster', 'Mostrazos',
-  'Enchiladas', 'Filetes y Nuggets', 'Extras', 'Bebidas', 'Adicionales']
-const labels: Record<string,string> = { Broster: 'Brosters', 'Salchi-Broster': 'Salchi-Brosters', 'Filetes y Nuggets': 'Filete y Nuggets' }
 const payments: { id: Payment; label: string }[] = [
   { id: 'in_store', label: 'Al recoger' }, { id: 'yape', label: 'Yape' }, { id: 'plin', label: 'Plin' },
 ]
@@ -28,7 +27,7 @@ export function MenuPage() {
   const [ready, setReady] = useState(false)
   const [store, setStore] = useState<Store>()
   const [menu, setMenu] = useState<Menu>()
-  const [category, setCategory] = useState(order[0])
+  const [category, setCategory] = useState(menuCategories[0])
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState('')
   const [items, setItems] = useCart()
@@ -61,7 +60,6 @@ export function MenuPage() {
 
   const products = menu?.products ?? []
   useMenuMotion(category, query, products.length)
-  const categories = order
   const matches = products.filter((product) => (!category || product.category === category) &&
     (!query.trim() || slug(product.name + ' ' + product.category).includes(slug(query))))
   const total = items.reduce((sum, item) => sum + item.expectedPriceCents * item.quantity, 0)
@@ -165,16 +163,13 @@ export function MenuPage() {
               <label className="search"><span className="visually-hidden">Buscar en la carta</span>
                 <input value={query} placeholder="Buscar en la carta" type="search" onChange={(event) => setQuery(event.target.value)} />
               </label>
-              <div className="categories" aria-label="Categorías">
-                {categories.map((option) => <button key={option} type="button"
-                  aria-pressed={option === category} onClick={() => setCategory(option)}>{labels[option] || option}</button>)}
-              </div>
+              <CategoryFilters categories={menuCategories} selected={category} onSelect={setCategory} />
             </div>
             {!matches.length && <p>No encontramos productos{query ? ' para esa búsqueda' : ''}.</p>}
-            {categories.map((group) => {
+            {menuCategories.map((group) => {
               const filtered = matches.filter((product) => product.category === group)
               return filtered.length ? <section className="menu-group" key={group}>
-                <h2>{labels[group] || group}</h2>
+                <h2>{categoryLabel(group)}</h2>
                 {filtered.map((product) => <ProductEntry key={product.id} product={product} open={true}
                   selected={selected === product.id} select={() => setSelected(selected === product.id ? '' : product.id)} add={add} extras={['Adicionales','Bebidas'].includes(product.category) ? [] : products.filter(p => p.category === 'Adicionales')} />)}
               </section> : null
