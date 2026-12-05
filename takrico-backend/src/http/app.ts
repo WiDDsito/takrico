@@ -11,8 +11,6 @@ import type { MenuMedia } from '../application/menu-media.ts'
 import { object, pickupSchema } from './schemas.ts'
 
 const accessErrors: Record<AccessFailure, [number, string]> = {
-  SETUP_CLOSED: [403, 'SETUP_CLOSED'],
-  WRONG_SETUP_CODE: [403, 'INVALID_CODE'],
   INVITATION_FORBIDDEN: [403, 'INVALID_CODE'],
   INVITATION_INVALID: [400, 'INVALID_CODE'],
   INVITATION_INACTIVE: [409, 'INVALID_CODE'],

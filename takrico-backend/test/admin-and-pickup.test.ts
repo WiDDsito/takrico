@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events'
 import { test } from 'node:test'
 import sharp from 'sharp'
 import type { Pool } from 'pg'
+import { createAdminUser } from '../src/application/register-admin.ts'
 import type { StoreUpdate } from '../src/application/manage-store.ts'
 import type { OrderRepository } from '../src/application/order-repository.ts'
 import type { AdminProduct, StoreProfile } from '../src/domain/menu.ts'
@@ -14,7 +15,6 @@ import { MemoryIam } from '../test-fixtures/memory-iam.ts'
 const httpsOrigin = 'https://takrico.example'
 const username = 'owner'
 const password = 'Local-Test-Password12'
-const setupCode = 'setup-only-for-this-test'
 const product: AdminProduct = {
   id: 'chaufa', name: 'Chaufa de pollo', category: 'Extras', description: null,
   imageUrl: null, isAvailable: true, sauces: ['Ketchup'],
@@ -66,19 +66,17 @@ function setup(origin = httpsOrigin, trustProxy: false | string = false) {
   }
   const app = buildApp({ menuRepository: { getMenu }, store, media, pickup, trustProxy })
   registerBackendRoutes(app, {
-    iamRepository, orderRepository: {} as OrderRepository, origin, store, media, pickup, setupCode,
+    iamRepository, orderRepository: {} as OrderRepository, origin, store, media, pickup,
     secureCookie: origin.startsWith('https:'), jwtSecret: 'test fixtures for local Takrico IAM only',
     trackingSecret: 'test fixtures for local Takrico orders only', events: new EventEmitter(),
     mailer: { send(username, token) { mails.push({ username, token }) } },
   })
-  const boot = (code = setupCode) => app.inject({
-    method: 'POST', url: '/api/iam/setup', headers: { origin }, payload: { username, password, code },
-  })
+  const seedAdmin = () => createAdminUser(iamRepository, { username, password })
   const login = (user = username, pass = password, path = '/api/iam/login') => app.inject({
     method: 'POST', url: path, headers: { origin }, payload: { username: user, password: pass },
   })
   return {
-    app, boot, login, iamRepository, mails, setClosed: () => { profile.isOpen = false },
+    app, seedAdmin, login, iamRepository, mails, setClosed: () => { profile.isOpen = false },
     savedProduct: () => savedProduct, conflictLookups: () => conflictLookups,
   }
 }
@@ -87,26 +85,20 @@ type Injection = Awaited<ReturnType<ReturnType<typeof setup>['login']>>
 const cookie = (response: Injection) => String(response.headers['set-cookie']).split(';')[0]!
 const bearer = (response: Injection) => 'Bearer ' + response.json().accessToken
 
-test('setup requires a code, creates the first named admin, and closes', async t => {
-  const { app, boot, iamRepository } = setup()
+test('initial admin provisioning is out of band', async t => {
+  const { app, seedAdmin, login } = setup()
   t.after(() => app.close())
-  assert.deepEqual((await app.inject('/api/iam/setup-status')).json(), { requiresSetup: true })
-  const invalid = await boot('incorrect')
-  assert.equal(invalid.statusCode, 403)
-  assert.equal(invalid.json().code, 'INVALID_CODE')
-  assert.equal((await boot()).statusCode, 201)
-  assert.deepEqual((await app.inject('/api/iam/setup-status')).json(), { requiresSetup: false })
-  assert.equal(iamRepository.users.get(username)?.name, username)
-  const closed = await boot()
-  assert.equal(closed.statusCode, 403)
-  assert.equal(closed.json().code, 'SETUP_CLOSED')
+  assert.equal((await app.inject('/api/iam/setup-status')).statusCode, 404)
+  assert.equal((await app.inject({ method: 'POST', url: '/api/iam/setup' })).statusCode, 404)
+  await seedAdmin()
+  assert.equal((await login(' ' + username + ' ')).statusCode, 200)
 })
 
 for (const origin of [httpsOrigin, 'http://takrico.local:5173']) {
   test('JWT access, refresh rotation and logout over ' + new URL(origin).protocol, async t => {
-    const { app, boot, login } = setup(origin)
+    const { app, seedAdmin, login } = setup(origin)
     t.after(() => app.close())
-    await boot()
+    await seedAdmin()
     assert.equal((await app.inject('/api/admin/session')).statusCode, 401)
     const initial = await login()
     assert.equal(initial.statusCode, 200)
@@ -135,9 +127,9 @@ for (const origin of [httpsOrigin, 'http://takrico.local:5173']) {
 }
 
 test('login aliases share one limit per client IP behind a trusted proxy', async t => {
-  const { app, boot } = setup(httpsOrigin, '127.0.0.1')
+  const { app, seedAdmin } = setup(httpsOrigin, '127.0.0.1')
   t.after(() => app.close())
-  await boot()
+  await seedAdmin()
   const attempt = (index: number, forwarded: string, remoteAddress = '127.0.0.1') => app.inject({
     method: 'POST', url: index % 2 ? '/api/auth/login' : '/api/iam/login',
     headers: { origin: httpsOrigin, 'x-forwarded-for': forwarded },
@@ -155,9 +147,9 @@ test('login aliases share one limit per client IP behind a trusted proxy', async
 })
 
 test('invitation tokens honor email, revocation and one-time use; admins can also register directly', async t => {
-  const { app, boot, login, iamRepository } = setup()
+  const { app, seedAdmin, login, iamRepository } = setup()
   t.after(() => app.close())
-  await boot()
+  await seedAdmin()
   const headers = { origin: httpsOrigin, authorization: bearer(await login()) }
   async function invite(email?: string) {
     const response = await app.inject({ method: 'POST', url: '/api/iam/invitations', headers, payload: email ? { email } : {} })
@@ -210,9 +202,9 @@ test('invitation tokens honor email, revocation and one-time use; admins can als
 })
 
 test('password recovery invalidates all sessions and all previously issued reset tokens', async t => {
-  const { app, boot, login, mails } = setup()
+  const { app, seedAdmin, login, mails } = setup()
   t.after(() => app.close())
-  await boot()
+  await seedAdmin()
   const first = await login()
   const second = await login()
   const post = (url: string, payload: object) => app.inject({
@@ -238,9 +230,9 @@ test('password recovery invalidates all sessions and all previously issued reset
 })
 
 test('management requires admin and matching Origin, accepts older store payloads and ignores isOpen', async t => {
-  const { app, boot, login, savedProduct } = setup()
+  const { app, seedAdmin, login, savedProduct } = setup()
   t.after(() => app.close())
-  await boot()
+  await seedAdmin()
   const headers = { origin: httpsOrigin, authorization: bearer(await login()) }
   const { isOpen, ...profile } = (await app.inject('/api/store')).json()
   const store = (payload: object, auth = headers) => app.inject({
@@ -282,9 +274,9 @@ test('pickup verifies current prices, allowed sauces and the open state', async 
 })
 
 test('admin media accepts real AVIF, deduplicates it and serves WebP', async t => {
-  const { app, boot, login, conflictLookups } = setup()
+  const { app, seedAdmin, login, conflictLookups } = setup()
   t.after(() => app.close())
-  await boot()
+  await seedAdmin()
   const avif = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#ff9900' } }).avif().toBuffer()
   const upload = (payload: Buffer, authorization = '') => app.inject({
     method: 'POST', url: '/api/admin/media',

@@ -24,7 +24,7 @@ API Fastify para la carta, los pedidos y el panel administrativo de Ta K Rico. R
 
 ### Configuración de acceso y proxy
 
-Crea el primer administrador con `ADMIN_USERNAME` y `npm run seed:admin`. El comando solicita la contraseña si se ejecuta en una terminal interactiva y también acepta `ADMIN_PASSWORD`. Usa al menos 12 caracteres, con letras y números, y un máximo de 72 bytes. `ADMIN_NAME` toma el nombre de usuario si está vacío. El seed conserva las cuentas existentes. Como alternativa, configura un `ADMIN_SETUP_CODE` aleatorio para usar el endpoint de configuración inicial. El endpoint queda cerrado cuando existe un administrador.
+Crea el primer administrador con `ADMIN_USERNAME` y `npm run seed:admin`. El comando solicita la contraseña si se ejecuta en una terminal interactiva y también acepta `ADMIN_PASSWORD`. Usa al menos 12 caracteres, con letras y números, y un máximo de 72 bytes. `ADMIN_NAME` toma el nombre de usuario si está vacío. El seed conserva las cuentas existentes.
 
 En producción, `ADMIN_ORIGIN` debe usar HTTPS. Configura `TRUST_PROXY` con la IP o el CIDR de cada proxy confiable, separados por comas, o con `loopback` para un proxy local. Mantén el valor predeterminado `false` cuando la aplicación reciba tráfico directo. Configura los proxies confiables para que saneen `X-Forwarded-For` y desactiven el buffering de SSE. En la función de Neon se confía en el proxy de loopback y las solicitudes entrantes pasan por la validación de `TAKRICO_PROXY_KEY`. [Documentación de Fastify sobre `trustProxy`](https://fastify.dev/docs/v5.5.x/Reference/Server/#trustproxy)
 
@@ -50,8 +50,6 @@ Las rutas administrativas protegidas requieren `Authorization: Bearer <accessTok
 
 | Ruta | Contrato |
 | --- | --- |
-| `GET /api/iam/setup-status` | Indica en `requiresSetup` si falta el primer administrador. |
-| `POST /api/iam/setup` | Recibe `username`, `password` y `code`. Devuelve `201 {created: true}` o `403 INVALID_CODE` / `SETUP_CLOSED`. |
 | `POST /api/iam/login` | Recibe `username` y `password`. Devuelve `accessToken`, `role`, `permissions` y una cookie de renovación. |
 | `POST /api/auth/login` | Alias de compatibilidad. Usa el mismo handler y contador de intentos que `/api/iam/login`. |
 | `POST /api/auth/refresh` | Rota la cookie y devuelve un JWT nuevo. Reutilizar la cookie anterior devuelve 401. |
