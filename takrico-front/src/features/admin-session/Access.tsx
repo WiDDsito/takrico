@@ -3,7 +3,7 @@ import { animate } from 'animejs'
 import { api,json } from '../../api/client'
 import { AdminLogin } from './Login'
 
-type Mode='login'|'invite'|'setup'|'forgot'|'reset'
+type Mode='login'|'invite'|'forgot'|'reset'
 function readToken(value:string) {
   try {
     const url=new URL(value)
@@ -12,19 +12,16 @@ function readToken(value:string) {
 }
 export function Access({initial}:{initial:Mode}) {
   const [mode,select]=useState(initial)
-  const [setup,setSetup]=useState(false)
   const [token,setToken]=useState(()=>readToken(location.href))
   const [message,report]=useState('')
   const [busy,setBusy]=useState(false)
   const panel=useRef<HTMLDivElement>(null)
-  useEffect(()=>{void api<{requiresSetup:boolean}>('/iam/setup-status').then(x=>setSetup(x.requiresSetup)).catch(()=>{})},[])
   useEffect(()=>{
     if(panel.current && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const motion=animate(panel.current,{opacity:[0.4,1],duration:180})
       return ()=>{motion.revert()}
     }
   },[mode])
-  function change(next:Mode){select(next);report('')}
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault()
     const fields=new FormData(e.currentTarget)
@@ -47,24 +44,16 @@ export function Access({initial}:{initial:Mode}) {
         return
       }
       if(password!==fields.get('confirmation')) throw Error('Las contraseñas deben coincidir.')
-      const endpoint=mode==='reset'?'reset-password':mode==='setup'?'setup':'invitations/accept'
-      const body=mode==='reset'?{token,new_password:password}:mode==='setup'?{username,password,code:fields.get('code')}:{username,password,token}
-      await api('/iam/'+endpoint,json('POST',body))
-      history.replaceState(null,'','/admin/login');select('login');setSetup(false)
-      report(mode==='reset'?'Contraseña actualizada. Ya puedes iniciar sesión.':'Cuenta creada. Ya puedes iniciar sesión.')
+      await api('/iam/reset-password',json('POST',{token,new_password:password}))
+      history.replaceState(null,'','/admin/login');select('login')
+      report('Contraseña actualizada. Ya puedes iniciar sesión.')
     }catch(err){report(err instanceof Error?err.message:'No se pudo completar la operación.')}
     finally{setBusy(false)}
   }
   return <main className="shell login"><a className="wordmark" href="/">Ta K Rico<span>.</span></a><h1>Administración</h1>
-    <nav className="admin-nav" aria-label="Acceso">
-      <button disabled={busy} aria-pressed={mode==='login'} onClick={()=>change('login')}>Iniciar sesión</button>
-      <button disabled={busy} aria-pressed={mode==='invite'} onClick={()=>change('invite')}>Tengo una invitación</button>
-    </nav>
-    {setup && <button disabled={busy} onClick={()=>change('setup')}>Configurar primer administrador</button>}
-    <div ref={panel}>{mode==='login'?<><AdminLogin configured onLogin={async()=>location.replace('/admin')}/><a href="/admin/forgot-password">Olvidé mi contraseña</a></>:
+    <div ref={panel}>{mode==='login'?<><AdminLogin configured onLogin={async()=>location.replace('/admin')}/><a href="/admin/signup">Registrarte</a> <a href="/admin/forgot-password">Recuperar contraseña</a></>:
       <form key={mode} className="field-stack" onSubmit={submit}>
         {mode==='forgot' && <h2>Recuperar acceso</h2>}
-        {mode==='setup' && <label>Código de instalación<input name="code" type="password" required/></label>}
         {mode==='invite' ? <label>Enlace o código de invitación<input value={token} onChange={e=>setToken(e.target.value)} required/></label>:<>
           {mode!=='reset' && <label>Correo o usuario<input name="username" maxLength={100} required/></label>}
           {mode!=='forgot' && <><label>Nueva contraseña<input type="password" name="password" autoComplete="new-password" minLength={12} required/></label>

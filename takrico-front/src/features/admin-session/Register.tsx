@@ -28,13 +28,13 @@ export function Register() {
   }
   return <main className="register-page"><div className="shell login">
     <a className="wordmark" href="/">Ta K Rico<span>.</span></a><h1>Administración</h1>
-    <h2>Crear cuenta</h2><form className="field-stack" onSubmit={submit}>
+    <h2>Crear cuenta</h2>{!invitation.has('token') && <p>Para registrar otra cuenta necesitas una sesión administrativa o <a href="/admin/invite">una invitación</a>.</p>}<form className="field-stack" onSubmit={submit}>
       <label>Usuario<input name="username" autoComplete="username" autoCapitalize="none" defaultValue={invitation.get('email') ?? ''} required maxLength={100}/></label>
       <label>Contraseña<input name="password" type="password" autoComplete="new-password" required minLength={12}/></label>
       <small>Al menos 12 caracteres con letras y números, hasta 72 bytes.</small>
       <label>Repetir contraseña<input name="confirmPassword" type="password" autoComplete="new-password" required/></label>
-      <button className="primary" disabled={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta'}</button>
+      <button className="primary" disabled={busy}>{busy ? 'Creando cuenta…' : 'Registrarse'}</button>
       {error && <p role="alert">{error}</p>}
-    </form><a href="/admin/login">Volver al inicio de sesión</a>
+    </form><a href="/admin/login">¿Ya tienes cuenta? Inicia sesión</a>
   </div></main>
 }

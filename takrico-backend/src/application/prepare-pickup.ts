@@ -1,3 +1,4 @@
+import type { OrderMode, PaymentDetails } from '../domain/order.ts'
 import type { MenuSnapshot, StoreProfile } from '../domain/menu.ts'
 
 export type PaymentMethod = 'in_store' | 'yape' | 'plin'
@@ -18,16 +19,24 @@ export interface PickupContext {
   menu: MenuSnapshot
 }
 
-export interface PaymentDetails {
-  phone: string
-  holder: string | null
-}
+export type { PaymentDetails } from '../domain/order.ts'
 
 const paymentLabels = { in_store: 'Al llegar al local', yape: 'Yape', plin: 'Plin' }
 
-export function preparePickup(
+interface QuoteRequest extends PickupRequest {
+  mode: OrderMode
+  customer?: string
+  address?: string
+  notes?: string
+}
+
+export function preparePickup(context: PickupContext, order: PickupRequest, transfer: PaymentDetails) {
+  return quoteOrder(context, { ...order, mode: 'pickup' }, transfer)
+}
+
+export function quoteOrder(
   { store, menu }: PickupContext,
-  order: PickupRequest,
+  order: QuoteRequest,
   transfer: PaymentDetails,
 ) {
   if (!store.isOpen) return { code: 'STORE_CLOSED' } as const
@@ -51,9 +60,15 @@ export function preparePickup(
     lines.push(item.quantity + ' × ' + product.name + label + sauces + ' · ' + soles(subtotal))
   }
 
+  const contact = []
+  if (order.customer?.trim()) contact.push('Cliente: ' + order.customer.trim())
+  if (order.mode === 'delivery' && order.address?.trim()) contact.push('Dirección: ' + order.address.trim())
+  if (order.notes?.trim()) contact.push('Indicaciones: ' + order.notes.trim())
+  const fulfillment = order.mode === 'delivery' ? 'delivery' : 'recojo'
   const message = [
-    'Hola, Ta K Rico. Este es mi pedido para recojo:',
+    'Hola, Ta K Rico. Este es mi pedido para ' + fulfillment + ':',
     ...lines,
+    ...contact,
     'Total: ' + soles(totalCents),
     'Pago: ' + paymentLabels[order.paymentMethod],
   ].join('\n')

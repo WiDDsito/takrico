@@ -1,6 +1,6 @@
 import type { Pool } from 'pg'
 import type { MenuRepository } from '../application/get-menu.ts'
-import type { StoreRepository } from '../application/manage-store.ts'
+import type { StoreRepository, StoreUpdate } from '../application/manage-store.ts'
 import type { PickupContext } from '../application/prepare-pickup.ts'
 import type { AdminProduct, MenuSnapshot, StoreProfile } from '../domain/menu.ts'
 
@@ -81,12 +81,12 @@ export class PostgresMenuRepository implements MenuRepository, StoreRepository {
     return store
   }
 
-  async updateStore(store: StoreProfile): Promise<void> {
+  async updateStore(store: StoreUpdate): Promise<void> {
     const result = await this.pool.query(`
-      UPDATE store_settings SET is_open = $1, location_url = $2, whatsapp_phone = $3,
-        menu_text = $4, menu_image_url = $5, opens_at = COALESCE($6::time, opens_at),
-        closes_at = COALESCE($7::time, closes_at) WHERE id = 1
-    `, [store.isOpen, store.locationUrl, store.whatsappPhone, store.menuText, store.menuImageUrl, store.opensAt, store.closesAt])
+      UPDATE store_settings SET location_url = $1, whatsapp_phone = $2,
+        menu_text = $3, menu_image_url = $4, opens_at = COALESCE($5::time, opens_at),
+        closes_at = COALESCE($6::time, closes_at) WHERE id = 1
+    `, [store.locationUrl, store.whatsappPhone, store.menuText, store.menuImageUrl, store.opensAt, store.closesAt])
     if (result.rowCount !== 1) throw new Error('Store settings are missing')
   }
 
