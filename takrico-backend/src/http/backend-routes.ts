@@ -18,7 +18,6 @@ interface Dependencies {
   jwtSecret: string
   origin: string
   secureCookie: boolean
-  setupCode?: string
   orderRepository: OrderRepository
   events: EventEmitter
   pickup: Pickup
@@ -28,11 +27,11 @@ interface Dependencies {
 }
 
 export function registerBackendRoutes(app: FastifyInstance, dependencies: Dependencies) {
-  const { iamRepository, mailer, jwtSecret, origin, secureCookie, setupCode, store, media } = dependencies
+  const { iamRepository, mailer, jwtSecret, origin, secureCookie, store, media } = dependencies
   const { orderRepository, events, pickup, trackingSecret } = dependencies
   const iam = createIAM(iamRepository, { secret: jwtSecret, origin, secureCookie })
   app.register(async routes => registerAccess(routes, {
-    repository: iamRepository, iam, origin, mailer, setupCode,
+    repository: iamRepository, iam, origin, mailer,
   }), { prefix: '/api/iam' })
   app.register(async routes => iam.register(routes), { prefix: '/api/auth' })
   app.register(async routes => registerOrders(routes, {

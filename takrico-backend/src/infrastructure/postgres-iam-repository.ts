@@ -20,9 +20,6 @@ function useDatabase(db: Pool | PoolClient): IamStore {
       `, [name, username, passwordHash])
       return rows[0] ?? null
     },
-    async hasAdmin() {
-      return Boolean((await db.query("SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1")).rowCount)
-    },
     async lockSetup() {
       await db.query('SELECT pg_advisory_xact_lock(68124071)')
     },

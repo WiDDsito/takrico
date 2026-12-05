@@ -26,7 +26,7 @@ export interface Invitation {
 }
 
 export type AccessFailure =
-  | 'SETUP_CLOSED' | 'WRONG_SETUP_CODE' | 'INVITATION_FORBIDDEN' | 'INVITATION_INVALID'
+  | 'INVITATION_FORBIDDEN' | 'INVITATION_INVALID'
   | 'INVITATION_INACTIVE' | 'RESET_INVALID' | 'WEAK_PASSWORD' | 'USERNAME_TAKEN' | 'PASSWORD_MISMATCH'
 
 export class AccessError extends Error {

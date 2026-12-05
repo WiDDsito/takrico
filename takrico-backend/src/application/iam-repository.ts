@@ -8,7 +8,6 @@ export interface Credentials {
 export interface IamStore {
   findCredentials(username: string): Promise<Credentials | null>
   createAdmin(user: { name: string; username: string; passwordHash: string }): Promise<(AdminUser & Credentials) | null>
-  hasAdmin(): Promise<boolean>
   lockSetup(): Promise<void>
   findSession(id: string, userId?: string): Promise<SessionIdentity | null>
   createSession(user: Credentials, tokenHash: string): Promise<string | null>

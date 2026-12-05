@@ -67,7 +67,7 @@ export function createBackend({ port, trustProxy }: { port: number; trustProxy?:
   registerBackendRoutes(app, {
     iamRepository: postgresIamRepository(pool), orderRepository: postgresOrderRepository(pool),
     store: menuRepository, events: feed.events, media, mailer, pickup, trackingSecret,
-    jwtSecret, origin, secureCookie: parsedOrigin.protocol === 'https:', setupCode: process.env.ADMIN_SETUP_CODE,
+    jwtSecret, origin, secureCookie: parsedOrigin.protocol === 'https:',
   })
   pool.on('error', error => app.log.error({ err: error }, 'PostgreSQL connection lost'))
   app.addHook('onClose', async () => {

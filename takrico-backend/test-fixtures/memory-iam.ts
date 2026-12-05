@@ -20,7 +20,6 @@ export class MemoryIam implements IamRepository {
     }
   }
 
-  async hasAdmin() { return this.users.size > 0 }
   async lockSetup() {}
   async findCredentials(username: string) { return this.users.get(username) ?? this.users.get(username.trim()) ?? null }
   async createAdmin(input: { username: string; name: string; passwordHash: string }) {

@@ -3,7 +3,7 @@ import type { IamRepository } from '../application/iam-repository.ts'
 import { createInvitation, revokeInvitation, validateInvitation, opaqueTokenPattern } from '../application/manage-invitations.ts'
 import { requestPasswordReset, resetPassword } from '../application/password-recovery.ts'
 import type { RecoveryMailer } from '../application/password-recovery.ts'
-import { registerAdmin, setupAdmin } from '../application/register-admin.ts'
+import { registerAdmin } from '../application/register-admin.ts'
 import type { AdminRegistration } from '../application/register-admin.ts'
 import { AccessError } from '../domain/iam.ts'
 import { authorizeRole } from './iam.ts'
@@ -19,10 +19,9 @@ interface Dependencies {
   iam: ReturnType<typeof createIAM>
   mailer: RecoveryMailer
   origin: string
-  setupCode?: string
 }
 
-export function registerAccess(app: FastifyInstance, { repository, iam, mailer, origin, setupCode }: Dependencies) {
+export function registerAccess(app: FastifyInstance, { repository, iam, mailer, origin }: Dependencies) {
   const adminOnly = authorizeRole(['ADMIN'])
   const guard = [iam.authenticateJWT, adminOnly]
   const limits = createRateLimiter({ limit: 30, windowMs: 60_000 })
@@ -33,17 +32,6 @@ export function registerAccess(app: FastifyInstance, { repository, iam, mailer, 
   app.addHook('onRequest', async (_request, reply) => { reply.header('Cache-Control', 'no-store') })
   app.addHook('onRequest', requireMutationOrigin(origin))
   iam.loginRoute(app)
-
-  app.get('/setup-status', async () => ({ requiresSetup: !await repository.hasAdmin() }))
-  app.post<{ Body: AdminRegistration & { code: string } }>('/setup', {
-    onRequest: limit,
-    schema: { body: object({
-      username: adminUsernameSchema, password: adminPasswordSchema, code: { type: 'string', maxLength: 256 },
-    }) },
-  }, async (request, reply) => {
-    await setupAdmin(repository, request.body, request.body.code, setupCode)
-    return reply.code(201).send({ created: true })
-  })
 
   app.post<{ Body: AdminRegistration & { confirmPassword: string } }>('/register', {
     schema: { body: object({
@@ -68,7 +56,6 @@ export function registerAccess(app: FastifyInstance, { repository, iam, mailer, 
     })
     return iam.sendSession(reply, session, 201)
   })
-
   app.post<{ Body: { email?: string } }>('/invitations', {
     onRequest: guard,
     schema: { body: { type: 'object', additionalProperties: false, properties: {
