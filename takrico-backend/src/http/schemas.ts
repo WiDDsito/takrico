@@ -16,15 +16,21 @@ export function object(properties: Record<string, object>) {
 
 export const loginSchema = object({ username: text(100), password: text(256) })
 
+export const adminNameSchema = text(100)
+export const adminUsernameSchema = { type: 'string', maxLength: 100, anyOf: [
+  { pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{2,99}$' }, { format: 'email' },
+] }
+export const adminPasswordSchema = { type: 'string', maxLength: 256 }
+
 const storeFields = object({
-  isOpen: { type: 'boolean' }, locationUrl: url, whatsappPhone: phoneSchema,
+  locationUrl: url, whatsappPhone: phoneSchema,
   menuText: { type: 'string', maxLength: 2000 }, menuImageUrl: imageUrl,
 })
 
 const time = { type: 'string', pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
 export const storeSchema = {
   ...storeFields,
-  properties: { ...storeFields.properties, opensAt: time, closesAt: time },
+  properties: { ...storeFields.properties, opensAt: time, closesAt: time, isOpen: { type: 'boolean' } },
 }
 
 export const productSchema = object({
