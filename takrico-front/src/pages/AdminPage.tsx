@@ -16,6 +16,32 @@ const newProduct: AdminProduct = {
   presentations: [{ id: 'unica', label: null, priceCents: 0 }], sauces: [],
 }
 
+function describeProductChanges(previous: AdminProduct | undefined, next: AdminProduct): string {
+  if (!previous) return `Producto "${next.name}" creado.`
+  const changes = [
+    previous.name !== next.name && 'nombre',
+    previous.category !== next.category && 'categoría',
+    (previous.description ?? '') !== (next.description ?? '') && 'descripción',
+    (previous.imageUrl ?? '') !== (next.imageUrl ?? '') && 'foto',
+    previous.isAvailable !== next.isAvailable && (next.isAvailable ? 'visible en carta' : 'oculto en carta'),
+    JSON.stringify(previous.presentations) !== JSON.stringify(next.presentations) && 'precios/presentaciones',
+    JSON.stringify(previous.sauces) !== JSON.stringify(next.sauces) && 'cremas',
+  ].filter(Boolean)
+  return changes.length ? `"${next.name}" guardado (${changes.join(', ')}).` : `"${next.name}" guardado sin cambios.`
+}
+
+function describeStoreChanges(previous: Store, next: Store): string {
+  const changes = [
+    previous.isOpen !== next.isOpen && (next.isOpen ? 'local abierto' : 'local cerrado'),
+    (previous.opensAt !== next.opensAt || previous.closesAt !== next.closesAt) && 'horario',
+    previous.whatsappPhone !== next.whatsappPhone && 'WhatsApp',
+    previous.locationUrl !== next.locationUrl && 'ubicación',
+    previous.menuText !== next.menuText && 'texto de carta',
+    previous.menuImageUrl !== next.menuImageUrl && 'imagen de carta',
+  ].filter(Boolean)
+  return changes.length ? `Datos del local guardados (${changes.join(', ')}).` : 'Datos del local guardados.'
+}
+
 export function Dashboard() {
   const [session, setSession] = useState<'pending' | 'anonymous' | 'ready' | 'disabled' | 'error'>('pending')
   const [store, setStore] = useState<Store>()
@@ -24,7 +50,8 @@ export function Dashboard() {
   const [view, setView] = useState<'orders' | 'products' | 'store'>('orders')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
-  const [status, setStatus] = useState('')
+  const [toast, setToast] = useState<{ message: string } | null>(null)
+  const [fading, setFading] = useState(false)
   const [error, setError] = useState('')
 
   async function load() {
@@ -34,6 +61,7 @@ export function Dashboard() {
     setCategory(current => catalog.products.some(product => product.category === current) ? current : '')
     setSession('ready')
     setError('')
+    return catalog.products
   }
 
   async function checkSession() {
@@ -49,24 +77,42 @@ export function Dashboard() {
 
   useEffect(() => { void checkSession() }, [])
 
+  useEffect(() => {
+    if (!toast) return
+    const fadeTimer = setTimeout(() => setFading(true), 4600)
+    const clearTimer = setTimeout(() => setToast(null), 5000)
+    return () => {
+      clearTimeout(fadeTimer)
+      clearTimeout(clearTimer)
+    }
+  }, [toast])
+
+  function notify(message: string) {
+    setFading(false)
+    setToast({ message })
+  }
+
   function report(failure: unknown) {
     if (failure instanceof ApiError && failure.status === 401) location.replace('/admin/login')
-    setStatus('')
+    setToast(null)
     setError(failure instanceof Error ? failure.message : 'Ocurrió un error. Vuelve a intentar.')
   }
 
   async function saveProduct(product: AdminProduct) {
+    const previous = products.find(item => item.id === product.id)
     await updateProduct(product)
-    await load()
+    const updated = await load()
     setActive(undefined)
-    setStatus('Producto guardado.')
+    notify(describeProductChanges(previous, updated.find(item => item.id === product.id) ?? product))
   }
 
   async function saveStore(value: Store) {
+    const previous = store
     await updateStore(value)
-    setStore(value)
+    const updated = await getAdminStore()
+    setStore(updated)
     setError('')
-    setStatus('Datos del local guardados.')
+    notify(previous ? describeStoreChanges(previous, updated) : 'Datos del local guardados.')
   }
 
   async function logout() {
@@ -105,10 +151,10 @@ export function Dashboard() {
         <a href="/admin/team">Invitaciones</a>
         <a href="/admin/users/new">Crear administrador</a>
         <button type="button" aria-pressed={view === 'orders'} onClick={() => setView('orders')}>Pedidos</button>
-        <button type="button" aria-pressed={view === 'products'} onClick={() => { setView('products'); setStatus(''); setError('') }}>Productos</button>
-        <button type="button" aria-pressed={view === 'store'} onClick={() => { setView('store'); setStatus(''); setError('') }}>Datos del local</button>
+        <button type="button" aria-pressed={view === 'products'} onClick={() => { setView('products'); setToast(null); setError('') }}>Productos</button>
+        <button type="button" aria-pressed={view === 'store'} onClick={() => { setView('store'); setToast(null); setError('') }}>Datos del local</button>
       </nav>
-      <div aria-live="polite">{status && <p className="message">{status}</p>}</div>
+      <div aria-live="polite">{toast && <p className="message admin-toast" data-fading={fading}>{toast.message}</p>}</div>
       {error && <p className="error" role="alert">{error}</p>}
       {view === 'orders' ? <AdminOrderDashboard /> : view === 'store' ? <StoreForm value={store} onSave={saveStore} onError={report} /> :
         <div className="admin-layout">
@@ -128,7 +174,7 @@ export function Dashboard() {
                 <div><strong>{product.name}</strong><small>{product.category} · {product.isAvailable ? 'Visible' : 'Oculto'}</small>
                   {product.presentations.length > 0 && <small>{money(Math.min(...product.presentations.map(({ priceCents }) => priceCents)))}</small>}</div></div>
               <button type="button" aria-label={'Editar ' + product.name} onClick={() => {
-                setActive(product); setError(''); setStatus(''); window.scrollTo({ top: 0, behavior: 'instant' })
+                setActive(product); setError(''); setToast(null); window.scrollTo({ top: 0, behavior: 'instant' })
               }}>Editar</button>
             </li>)}</ul>
           </section>

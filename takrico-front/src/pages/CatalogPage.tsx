@@ -21,6 +21,10 @@ const payments: { id: Payment; label: string }[] = [
   { id: 'in_store', label: 'Al recoger' }, { id: 'yape', label: 'Yape' }, { id: 'plin', label: 'Plin' },
 ]
 
+function itemUnitPrice(item: Item) {
+  return item.expectedPriceCents + (item.addons ?? []).reduce((sum, addon) => sum + addon.expectedPriceCents, 0)
+}
+
 export function MenuPage() {
   const revealInterface = useCallback(() => setReady(true), [])
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -39,7 +43,7 @@ export function MenuPage() {
   const [checkoutError, setCheckoutError] = useState('')
   const [notice, setNotice] = useState('')
   const pending = useRef({ fingerprint:'', id:'' })
-  const [receipt,setReceipt] = useState<{code:string; whatsappUrl:string}>()
+  const [receipt,setReceipt] = useState<{code:string; shortCode?:string|null; whatsappUrl:string}>()
   const [busy, setBusy] = useState(false)
 
   async function load() {
@@ -62,19 +66,20 @@ export function MenuPage() {
   useMenuMotion(category, query, products.length)
   const matches = products.filter((product) => (!category || product.category === category) &&
     (!query.trim() || slug(product.name + ' ' + product.category).includes(slug(query))))
-  const total = items.reduce((sum, item) => sum + item.expectedPriceCents * item.quantity, 0)
+  const total = items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0)
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  function add(lines: Item[]) {
-    if (busy) return
+  function add(lines: Item[], options?: { keepOpen?: boolean }) {
+    if (busy) return false
     if (items.length + lines.length > 20) {
       setNotice('Puedes agregar hasta 20 opciones distintas por pedido.')
-      return
+      return false
     }
     setItems((current) => [...current, ...lines])
-    setSelected('')
+    if (!options?.keepOpen) setSelected('')
     setCheckoutError('')
-    setNotice('Agregado a tu pedido.')
+    setNotice(options?.keepOpen ? 'Unidad agregada. Configura la siguiente.' : 'Agregado a tu pedido.')
+    return true
   }
 
   function changeQuantity(index: number, delta: number) {
@@ -109,15 +114,16 @@ export function MenuPage() {
         } catch { /* Retain the request key in memory when storage is unavailable. */ }
         pending.current = {fingerprint,id}
       }
-      const result = await api<{order_id:string; tracking_token:string; message:string; whatsappPhone:string; payment:{phone:string;holder:string|null}|null}>(
+      const result = await api<{order_id:string; short_code?:string|null; tracking_token:string; message:string; whatsappPhone:string; payment:{phone:string;holder:string|null}|null}>(
         '/orders',json('POST',{ ...payload,request_id:pending.current.id }))
-      const code = result.order_id+'.'+result.tracking_token
+      const code = result.short_code ?? (result.order_id + '.' + result.tracking_token)
       remember(code)
       const message = [result.message, 'Nombre: '+name, address && 'Dirección: '+address, payload.notes,
         result.payment && 'Transferencia: '+result.payment.phone+' '+(result.payment.holder ?? ''),
-        'Pedido: '+result.order_id, 'Seguimiento: '+location.origin+'/mi-pedido#'+code].filter(Boolean).join('\n')
+        'Pedido: '+result.order_id, result.short_code && 'Código: '+result.short_code,
+        'Seguimiento: '+location.origin+'/mi-pedido#'+code].filter(Boolean).join('\n')
       const whatsappUrl = whatsapp(result.whatsappPhone)+'?text='+encodeURIComponent(message)
-      setReceipt({code,whatsappUrl})
+      setReceipt({code,shortCode:result.short_code,whatsappUrl})
       setItems([])
       pending.current = {fingerprint:'',id:''}
       try { sessionStorage.removeItem('takrico.pending') } catch { /* The order is already recorded. */ }
@@ -131,7 +137,13 @@ export function MenuPage() {
             const product = latest.products.find(({ id }) => id === item.productId)
             const size = product?.presentations.find(({ id }) => id === item.presentationId)
             if (!product || !size) return []
-            return [{ ...item, expectedPriceCents: size.priceCents, sauces: item.sauces.filter((sauce) => product.sauces.includes(sauce)) }]
+            const addons = item.addons?.flatMap(addon => {
+              const extra = latest.products.find(p => p.id === addon.productId && p.category === 'Adicionales')
+              const option = extra?.presentations.find(p => p.id === addon.presentationId)
+              return option ? [{ ...addon, expectedPriceCents: option.priceCents }] : []
+            })
+            return [{ ...item, addons, expectedPriceCents: size.priceCents,
+              sauces: item.sauces.filter(sauce => product.sauces.includes(sauce)) }]
           }))
         }
       }
@@ -149,7 +161,9 @@ export function MenuPage() {
     </div></header>
     <main className="public-menu">
       <Hero store={store} onAnimationComplete={revealInterface} />
-      {receipt && <section className="shell"><h2>Pedido recibido</h2><a href={'/mi-pedido#'+receipt.code}>Seguir mi pedido</a> · <a href={receipt.whatsappUrl}>Abrir WhatsApp</a></section>}
+      {receipt && <section className="shell"><h2>Pedido recibido</h2>
+        {receipt.shortCode && <p>Código de seguimiento <strong>{receipt.shortCode}</strong></p>}
+        <a href={'/mi-pedido#'+receipt.code}>Seguir mi pedido</a> · <a href={receipt.whatsappUrl}>Abrir WhatsApp</a></section>}
       {ready && <div className="catalog-content">
       <Featured products={products} choose={(p) => { setQuery(''); setCategory(p.category); setSelected(p.id); requestAnimationFrame(() => document.getElementById(p.id)?.scrollIntoView()) }} />
       <section id="carta" className="paper"><div className="shell">
@@ -183,13 +197,17 @@ export function MenuPage() {
               <ul>{items.map((item, index) => {
                 const product = products.find(({ id }) => id === item.productId)
                 const size = product?.presentations.find(({ id }) => id === item.presentationId)
+                const addons = (item.addons ?? []).map(addon =>
+                  products.find(product => product.id === addon.productId)?.name ?? addon.productId)
                 return <li className="order-line" key={index}>
                   <strong>{product?.name ?? 'Producto'}</strong>
                   <div className="stepper"><button type="button" disabled={busy} aria-label={'Disminuir ' + product?.name} onClick={() => changeQuantity(index, -1)}>−</button>
                     <output>{item.quantity}</output><button type="button" disabled={busy || item.quantity >= 20} aria-label={'Aumentar ' + product?.name} onClick={() => changeQuantity(index, 1)}>+</button></div>
-                  <div className="line-price">{money(item.expectedPriceCents * item.quantity)}
+                  <div className="line-price">{money(itemUnitPrice(item) * item.quantity)}
                     {size?.label && <small>{size.label}</small>}
                     {item.sauces.length > 0 && <small>{item.sauces.join(', ')}</small>}
+                    {addons.length > 0 && <small>+ {addons.join(', ')}</small>}
+                    {item.note && <small>Nota: {item.note}</small>}
                   </div>
                 </li>
               })}</ul>

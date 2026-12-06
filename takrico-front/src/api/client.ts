@@ -11,6 +11,7 @@ const errors: Record<string, string> = {
   INVALID_CREDENTIALS: 'Usuario o contraseña incorrectos.',
   ADMIN_SESSION_REQUIRED: 'Tu sesión ha terminado. Vuelve a ingresar.',
   TOO_MANY_ATTEMPTS: 'Demasiados intentos. Vuelve a intentar en 15 minutos.',
+  TOO_MANY_REQUESTS: 'Demasiadas consultas. Intenta de nuevo en un minuto.',
   ORIGIN_FORBIDDEN: 'Este dominio no está autorizado para administrar el local.',
   STORE_CLOSED: 'El local acaba de cerrar.',
   MENU_CHANGED: 'La carta cambió. Revisa el pedido actualizado.',
