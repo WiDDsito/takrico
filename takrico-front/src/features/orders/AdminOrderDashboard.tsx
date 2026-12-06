@@ -41,7 +41,7 @@ function ManualOrderForm() {
     const total = String(data.get('total') ?? '').trim()
     const amount = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(total)
     const totalCents = amount ? Number(amount[1] + (amount[2] ?? '').padEnd(2, '0')) : undefined
-    if (total && !Number.isSafeInteger(totalCents)) {
+    if (!Number.isSafeInteger(totalCents)) {
       setError('Ingresa un total válido en soles con hasta dos decimales.')
       return
     }
@@ -76,8 +76,12 @@ function ManualOrderForm() {
           <option value="pickup">Recojo</option><option value="delivery">Delivery</option>
         </select></label>
         {mode === 'delivery' && <label>Dirección<input name="address" required maxLength={250}/></label>}
-        <label>Resumen del pedido<textarea name="summary" required rows={3} maxLength={400}/></label>
-        <label>Total en soles (opcional)<input name="total" inputMode="decimal" maxLength={17}/></label>
+        <div>
+          <label>Resumen del pedido<textarea name="summary" required rows={3} maxLength={400}
+            aria-describedby="manual-summary-example"/></label>
+          <small id="manual-summary-example">Ejemplo: 2 hamburguesas, 1 Inca Kola y 1 porción de papas.</small>
+        </div>
+        <label>Total en soles<input name="total" required inputMode="decimal" maxLength={17} placeholder="Ej. 35,50"/></label>
         <div><button disabled={busy}>{busy ? 'Registrando…' : 'Registrar pedido'}</button></div>
         {error && <p className="error" role="alert">{error}</p>}
       </form>

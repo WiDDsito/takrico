@@ -9,6 +9,7 @@ import { getAdminStore, updateStore } from '../features/store/service'
 import { listProducts, updateProduct } from '../features/catalog-admin/service'
 import { logout as endSession } from '../features/admin-session/service'
 import { AdminOrderDashboard } from '../features/orders/AdminOrderDashboard'
+import { SalesDashboard } from '../features/orders/SalesDashboard'
 import { StoreForm } from '../features/store/StoreForm'
 import { ProductForm } from '../features/catalog-admin/ProductForm'
 const newProduct: AdminProduct = {
@@ -47,7 +48,7 @@ export function Dashboard() {
   const [store, setStore] = useState<Store>()
   const [products, setProducts] = useState<AdminProduct[]>([])
   const [active, setActive] = useState<AdminProduct>()
-  const [view, setView] = useState<'orders' | 'products' | 'store'>('orders')
+  const [view, setView] = useState<'orders' | 'sales' | 'products' | 'store'>('orders')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [toast, setToast] = useState<{ message: string } | null>(null)
@@ -151,12 +152,13 @@ export function Dashboard() {
         <a href="/admin/team">Invitaciones</a>
         <a href="/admin/users/new">Crear administrador</a>
         <button type="button" aria-pressed={view === 'orders'} onClick={() => setView('orders')}>Pedidos</button>
+        <button type="button" aria-pressed={view === 'sales'} onClick={() => { setView('sales'); setToast(null); setError('') }}>Ventas</button>
         <button type="button" aria-pressed={view === 'products'} onClick={() => { setView('products'); setToast(null); setError('') }}>Productos</button>
         <button type="button" aria-pressed={view === 'store'} onClick={() => { setView('store'); setToast(null); setError('') }}>Datos del local</button>
       </nav>
       <div aria-live="polite">{toast && <p className="message admin-toast" data-fading={fading}>{toast.message}</p>}</div>
       {error && <p className="error" role="alert">{error}</p>}
-      {view === 'orders' ? <AdminOrderDashboard /> : view === 'store' ? <StoreForm value={store} onSave={saveStore} onError={report} /> :
+      {view === 'orders' ? <AdminOrderDashboard /> : view === 'sales' ? <SalesDashboard /> : view === 'store' ? <StoreForm value={store} onSave={saveStore} onError={report} /> :
         <div className="admin-layout">
           {active && <ProductForm key={active.id || 'new'} value={active} categories={categories} onSave={saveProduct} onError={report} />}
           <section className="admin-list" aria-label="Productos existentes">
