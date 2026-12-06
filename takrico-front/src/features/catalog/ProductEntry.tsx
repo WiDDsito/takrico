@@ -6,6 +6,7 @@ export function ProductEntry({ product, open, selected, select, add, extras }: {
   product: Product; open: boolean; selected: boolean; select: () => void; extras: Product[]; add: (items: Item[], options?: { keepOpen?: boolean }) => boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const [addons, setAddons] = useState<string[]>([])
   const [note, setNote] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -22,6 +23,11 @@ export function ProductEntry({ product, open, selected, select, add, extras }: {
 
   const selectedAddons = extras.filter(p => addons.includes(p.id))
   const unitPrice = size.priceCents + selectedAddons.reduce((sum, p) => sum + p.presentations[0].priceCents, 0)
+
+  function closeModal() {
+    select()
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
+  }
 
   function addSelection(keepOpen: boolean) {
     const trimmedNote = note.trim()
@@ -50,10 +56,15 @@ export function ProductEntry({ product, open, selected, select, add, extras }: {
         <span>{product.presentations.length > 1 ? 'Desde ' : ''}{money(minimum)}</span>
       </div>
       {product.description && <p>{product.description}</p>}
-      <button className="option-button" type="button" onClick={select} aria-expanded={selected}>
+      <button ref={trigger} className="option-button" type="button" onClick={select} aria-expanded={selected}>
         {selected ? 'Ocultar opciones' : open ? 'Elegir' : 'Ver opciones'}
       </button>
-      {selected && <dialog className="customize" ref={dialog} onCancel={select}><header><h2>{product.name}</h2><button type="button" onClick={select}>Cerrar</button></header><form className="product-options" onSubmit={(event) => {
+      {selected && <dialog className="customize" ref={dialog} onCancel={event => {
+        event.preventDefault()
+        closeModal()
+      }}>
+        <header><h2>{product.name}</h2><button type="button" onClick={closeModal}>Cerrar</button></header>
+        <form className="product-options" onSubmit={(event) => {
         event.preventDefault()
         addSelection(false)
       }}>
