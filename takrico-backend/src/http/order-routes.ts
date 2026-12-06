@@ -7,8 +7,10 @@ import { createOrder } from '../application/create-order.ts'
 import type { OrderInput, Pickup } from '../application/create-order.ts'
 import { getOrderByCode } from '../application/get-order-by-code.ts'
 import { getOrderStatus } from '../application/get-order-status.ts'
+import { getSales } from '../application/get-sales.ts'
 import { listOrders } from '../application/list-orders.ts'
-import type { OrderFilters, OrderRepository } from '../application/order-repository.ts'
+import { salesPeriods } from '../application/order-repository.ts'
+import type { OrderFilters, OrderRepository, SalesPeriod } from '../application/order-repository.ts'
 import { orderStatuses } from '../domain/order.ts'
 import type { OrderStatus } from '../domain/order.ts'
 import { authorizeRole } from './iam.ts'
@@ -27,7 +29,7 @@ const manualOrderSchema = {
     address: { type: 'string', maxLength: 250 },
     notes: { type: 'string', maxLength: 400 },
   }),
-  required: ['mode', 'customer', 'summary'],
+  required: ['mode', 'customer', 'summary', 'total_cents'],
 }
 
 function stream(reply: FastifyReply, events: EventEmitter, room: string, expires?: number) {
@@ -140,6 +142,12 @@ export function registerOrders(app: FastifyInstance, dependencies: Dependencies)
         status: { enum: [...orderStatuses, 'active'] }, mode, page: { type: 'string', pattern: '^[0-9]{1,6}$' },
       } } },
     }, async request => listOrders(repository, request.query, Number(request.query.page ?? 0)))
+    admin.get<{ Querystring: { period?: SalesPeriod } }>('/sales', {
+      preHandler: read,
+      schema: { querystring: { type: 'object', additionalProperties: false, properties: {
+        period: { enum: salesPeriods },
+      } } },
+    }, async request => getSales(repository, request.query.period ?? 'day'))
     admin.get('/events', { preHandler: read }, async (request, reply) => {
       return openStream(reply, 'all', request.identity!.exp)
     })

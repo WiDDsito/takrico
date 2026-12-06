@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import type { SalesReport } from '../src/application/order-repository.ts'
 
 // Run against a disposable, open store loaded with db/seed-example.sql.
 test('order isolation, SSE, both fulfillment paths, idempotency and IAM rotation', {
@@ -90,6 +91,24 @@ test('order isolation, SSE, both fulfillment paths, idempotency and IAM rotation
     assert.deepEqual(active.map(item => item.created_at), active.map(item => item.created_at).sort())
     const list = await (await call('/admin/orders?status=ENTREGADO&mode=delivery','GET',undefined,auth)).json()
     assert.ok(list.orders.some((item:{order_id:string}) => item.order_id===second.order_id))
+    for (const [period, bucketFormat] of [
+      ['day', /^\d{2}:00$/], ['week', /^\d{4}-\d{2}-\d{2}$/],
+      ['month', /^\d{4}-\d{2}-\d{2}$/], ['year', /^\d{4}-\d{2}$/],
+    ] as const) {
+      const response = await call('/admin/orders/sales?period='+period,'GET',undefined,auth)
+      assert.equal(response.status,200)
+      const report: SalesReport = await response.json()
+      assert.equal(report.period,period)
+      const delivered = new Set(report.orders.map(item => item.order_id))
+      assert.ok(delivered.has(order.order_id) && delivered.has(second.order_id))
+      assert.ok(!delivered.has(manual.order_id))
+      assert.equal(report.total_cents,report.orders.reduce((sum,item) => sum + item.total_cents,0))
+      assert.equal(report.total_cents,report.pickup_cents + report.delivery_cents)
+      assert.equal(report.orders_count,report.orders.length)
+      assert.equal(report.avg_ticket_cents,Math.round(report.total_cents / report.orders_count))
+      assert.equal(report.buckets.reduce((sum,bucket) => sum + bucket.total_cents,0),report.total_cents)
+      assert.ok(report.buckets.every(bucket => bucketFormat.test(bucket.label)))
+    }
     const refresh = await call('/auth/refresh','POST',undefined,{cookie})
     assert.equal(refresh.status,200)
     assert.equal((await call('/auth/refresh','POST',undefined,{cookie})).status,401)

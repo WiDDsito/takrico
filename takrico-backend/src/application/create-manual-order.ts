@@ -7,7 +7,7 @@ export interface ManualOrderInput {
   mode: OrderMode
   customer: string
   summary: string
-  total_cents?: number
+  total_cents: number
   address?: string
   notes?: string
 }
@@ -16,7 +16,7 @@ export async function createManualOrder(repository: OrderRepository, input: Manu
   const customer = input.customer.trim()
   const message = input.summary.trim()
   const address = input.address?.trim() ?? ''
-  const totalCents = input.total_cents ?? 0
+  const totalCents = input.total_cents
   if (!customer || !message || (input.mode === 'delivery' && !address) ||
       !Number.isSafeInteger(totalCents) || totalCents < 0) {
     return { code: 'INVALID_REQUEST' } as const
