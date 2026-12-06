@@ -129,10 +129,12 @@ export function MenuPage() {
         '/orders',json('POST',{ ...payload,request_id:pending.current.id }))
       const code = result.short_code ?? (result.order_id + '.' + result.tracking_token)
       remember(code)
-      const message = [result.message, 'Nombre: '+name, address && 'Dirección: '+address, payload.notes,
-        result.payment && 'Transferencia: '+result.payment.phone+' '+(result.payment.holder ?? ''),
-        'Pedido: '+result.order_id, result.short_code && 'Código: '+result.short_code,
-        'Seguimiento: '+location.origin+'/mi-pedido#'+code].filter(Boolean).join('\n')
+      const message = [
+        result.message,
+        result.payment && '*Transferencia:* ' + [result.payment.phone, result.payment.holder].filter(Boolean).join(' '),
+        result.short_code && '*Código:* ' + result.short_code,
+        '*Seguimiento:* ' + location.origin + '/mi-pedido#' + code,
+      ].filter(Boolean).join('\n')
       const whatsappUrl = whatsapp(result.whatsappPhone)+'?text='+encodeURIComponent(message)
       setReceipt({code,shortCode:result.short_code,whatsappUrl})
       setItems([])

@@ -127,12 +127,12 @@ test('orders are idempotent and return a 16-character HMAC token and WhatsApp me
     assert.match(order.tracking_token, /^[A-Za-z0-9_-]{16}$/)
     assert.equal(order.tracking_token, createHmac('sha256', secret).update(payload.request_id)
       .digest().subarray(0, 12).toString('base64url'))
-    assert.match(order.message, /Cliente: Alex/)
-    assert.match(order.message, /Indicaciones: Tocar el timbre/)
+    assert.match(order.message, /\*Cliente:\* Alex/)
+    assert.match(order.message, /\*Indicaciones:\* Tocar el timbre/)
     assert.match(order.message, /\*Total:\* S\/ 32\.00\n\*Pago:\* Yape/)
     assert.match(order.message, /2 × Chaufa/)
-    if (mode === 'delivery') assert.match(order.message, /para delivery:\n[\s\S]*Dirección: Calle 1/)
-    else assert.match(order.message, /para recojo:/)
+    if (mode === 'delivery') assert.match(order.message, /para: \*Delivery\*\n[\s\S]*\*Dirección:\* Calle 1/)
+    else assert.match(order.message, /para: \*Recojo\*/)
     assert.deepEqual((await create(app, payload)).json(), order)
     const conflict = await create(app, { ...payload, customer: 'Otra persona' })
     assert.equal(conflict.statusCode, 409)
@@ -371,4 +371,26 @@ test('orders and quotes reject saved add-ons after a product moves to a category
   const accepted = await create(app, corrected)
   assert.equal(accepted.statusCode, 201)
   assert.equal(orders.size, 1)
+})
+
+test('one-line pickup orders include the greeting and one total in the WhatsApp message', async t => {
+  const { app } = setup()
+  t.after(() => app.close())
+  const payload = input('pickup', 'in_store')
+  payload.notes = ''
+  payload.items = [{ ...payload.items[0]!, quantity: 1, note: 'Con crema de ají' }]
+  const response = await create(app, payload)
+  assert.equal(response.statusCode, 201)
+  assert.equal(response.json().message, [
+    '¡Hola! 👋',
+    'Este es mi pedido para: *Recojo*',
+    '',
+    '*Cliente:* Alex',
+    '',
+    '1 × Chaufa',
+    '• Nota: Con crema de ají',
+    '',
+    '*Total:* S/ 16.00',
+    '*Pago:* Al recoger',
+  ].join('\n'))
 })
