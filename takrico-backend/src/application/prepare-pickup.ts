@@ -25,7 +25,7 @@ export type { PaymentDetails } from '../domain/order.ts'
 
 const categoriesWithoutAddons = new Set(['Adicionales', 'Bebidas', 'Alitas', 'Menú Oriental'])
 
-const paymentLabels = { in_store: 'Al llegar al local', yape: 'Yape', plin: 'Plin' }
+const paymentLabels = { in_store: 'Al recoger', yape: 'Yape', plin: 'Plin' }
 
 interface QuoteRequest extends PickupRequest {
   mode: OrderMode
@@ -46,8 +46,8 @@ export function quoteOrder(
   if (!store.isOpen) return { code: 'STORE_CLOSED' } as const
 
   const lines: string[] = []
-  const numbered = order.items.length > 1 ||
-    order.items.some(item => item.sauces.length || item.addons?.length || item.note?.trim())
+  const multipleLines = order.items.length > 1
+  const detailIndent = multipleLines ? '   ' : ''
   let totalCents = 0
   for (const item of order.items) {
     const product = menu.products.find(({ id }) => id === item.productId)
@@ -75,30 +75,27 @@ export function quoteOrder(
     const subtotal = (presentation.priceCents + addonsTotalCents) * item.quantity
     totalCents += subtotal
     const label = presentation.label ? ' (' + presentation.label + ')' : ''
-    const prefix = numbered ? '*' + (lines.length + 1) + '.* ' : ''
+    const prefix = multipleLines ? '*' + (lines.length + 1) + '.* ' : ''
     const note = item.note?.trim()
     lines.push([
-      prefix + item.quantity + ' × ' + product.name + label + ' — ' + soles(subtotal),
-      item.sauces.length ? '   • Cremas: ' + item.sauces.join(', ') : '',
-      addons.length ? '   • Adicionales: ' + addons.join(', ') : '',
-      note ? '   • Nota: ' + note : '',
+      prefix + item.quantity + ' × ' + product.name + label + (multipleLines ? ' — ' + soles(subtotal) : ''),
+      item.sauces.length ? detailIndent + '• Cremas: ' + item.sauces.join(', ') : '',
+      addons.length ? detailIndent + '• Adicionales: ' + addons.join(', ') : '',
+      note ? detailIndent + '• Nota: ' + note : '',
     ].filter(Boolean).join('\n'))
   }
 
   const contact = []
-  if (order.customer?.trim()) contact.push('Cliente: ' + order.customer.trim())
-  if (order.mode === 'delivery' && order.address?.trim()) contact.push('Dirección: ' + order.address.trim())
-  if (order.notes?.trim()) contact.push('Indicaciones: ' + order.notes.trim())
-  const fulfillment = order.mode === 'delivery' ? 'delivery' : 'recojo'
+  if (order.customer?.trim()) contact.push('*Cliente:* ' + order.customer.trim())
+  if (order.mode === 'delivery' && order.address?.trim()) contact.push('*Dirección:* ' + order.address.trim())
+  if (order.notes?.trim()) contact.push('*Indicaciones:* ' + order.notes.trim())
+  const fulfillment = order.mode === 'delivery' ? 'Delivery' : 'Recojo'
   const message = [
-    'Hola, Ta K Rico. Este es mi pedido para ' + fulfillment + ':',
-    '',
+    '¡Hola! 👋\nEste es mi pedido para: *' + fulfillment + '*',
+    contact.join('\n'),
     lines.join('\n\n'),
-    ...contact,
-    '',
-    '*Total:* ' + soles(totalCents),
-    '*Pago:* ' + paymentLabels[order.paymentMethod],
-  ].join('\n')
+    '*Total:* ' + soles(totalCents) + '\n*Pago:* ' + paymentLabels[order.paymentMethod],
+  ].filter(Boolean).join('\n\n')
 
   const whatsappUrl = 'https://wa.me/' + store.whatsappPhone.slice(1) +
     '?text=' + encodeURIComponent(message)
