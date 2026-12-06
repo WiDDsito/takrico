@@ -21,6 +21,7 @@ API Fastify para la carta, los pedidos y el panel administrativo de Ta K Rico. R
 | `006_admin_name.sql` | Añade y rellena el nombre de los usuarios existentes. |
 | `007_iam_access.sql` | Crea invitaciones y tokens de recuperación. |
 | `008_cleanup_legacy_sessions.sql` | Elimina la tabla de sesiones anterior a IAM. |
+| `009_short_tracking_code.sql` | Agrega el código corto único para pedidos nuevos. |
 
 ### Configuración de acceso y proxy
 
@@ -80,6 +81,7 @@ Las invitaciones vencen en 24 horas y se consumen una vez. Si llevan un correo, 
 | `POST /api/admin/media` | Carga una imagen binaria de hasta 8 MiB. Admite JPEG, PNG, WebP, AVIF y HEIF/HEIC si el decodificador lee el archivo. Guarda como WebP y devuelve `201 {imageUrl}` o `415 INVALID_IMAGE`. |
 | `GET /api/admin/orders` | Requiere `orders:read_all`. Admite `status`, `mode` y `page` desde cero. Devuelve hasta 50 pedidos y `more`. |
 | `GET /api/admin/orders/events` | SSE de cambios de pedidos. Requiere `orders:read_all`. |
+| `POST /api/admin/orders/manual` | Requiere `orders:update_status`. Recibe `mode`, `customer`, `summary` y opcionalmente `total_cents`, `address` y `notes`. El delivery exige dirección. Devuelve `201 {order_id, short_code}`. |
 | `PATCH /api/admin/orders/:id/status` | Requiere `orders:update_status`. Recibe `{status}` y devuelve el estado actualizado o `409 INVALID_TRANSITION`. |
 
 Los campos de foto admiten un enlace HTTPS, un enlace `/api/media/:id` o `null`.
@@ -88,9 +90,11 @@ Los campos de foto admiten un enlace HTTPS, un enlace `/api/media/:id` o `null`.
 
 | Ruta | Contrato |
 | --- | --- |
-| `POST /api/orders` | Recibe `request_id` (UUID), `mode` (`pickup` o `delivery`), `customer`, `address`, `notes`, `paymentMethod` e `items`. Devuelve `201` con `order_id`, `tracking_token`, `message`, `whatsappPhone` y `payment`. |
+| `POST /api/orders` | Recibe `request_id` (UUID), `mode` (`pickup` o `delivery`), `customer`, `address`, `notes`, `paymentMethod` e `items`. Devuelve `201` con `order_id`, `short_code`, `tracking_token`, `message`, `whatsappPhone` y `payment`. |
 | `GET /api/orders/:id` | Devuelve ID, modalidad, estado y fechas. Requiere el encabezado `X-Tracking-Token` asociado a ese pedido. |
 | `GET /api/orders/:id/events` | SSE que indica cuándo consultar el estado. Requiere el mismo encabezado `X-Tracking-Token`. |
+| `GET /api/orders/track/:code` | Devuelve código, ID, modalidad, estado y fechas. Acepta el código corto con o sin `TKR-` y en minúsculas. |
+| `GET /api/orders/track/:code/events` | SSE de cambios del pedido identificado por su código corto. Comparte con la consulta el límite de 30 solicitudes por IP por minuto. |
 
 Cada artículo incluye `productId`, `presentationId`, `quantity`, `expectedPriceCents` y `sauces`. Los pagos admitidos son `yape`, `plin` y, para recojo, `in_store`. El delivery exige dirección. La API usa `PAYMENT_PHONE` y `PAYMENT_HOLDER` para las transferencias. El mensaje de WhatsApp incluye productos, total, forma de pago, cliente y las indicaciones cuando se proporcionan. Para delivery incluye la dirección.
 
@@ -112,4 +116,4 @@ El estado avanza de `RECIBIDO` a `EN_PREPARACION`, luego a `LISTO_PARA_RECOGER` 
 
 Las pruebas sin PostgreSQL cubren catálogo, cotización, creación y seguimiento de pedidos, transiciones, configuración inicial, JWT, rotación y revocación, invitaciones, recuperación, edición de tienda y productos, carga AVIF y límites de intentos.
 
-`test/order-tracking.test.ts` se activa al definir `TRACKING_TEST_ORIGIN`. Usa una instalación desechable con PostgreSQL real, catálogo de ejemplo, tienda abierta y un origen HTTPS que coincida con `ADMIN_ORIGIN`. Configura también `TRACKING_TEST_USER` y `TRACKING_TEST_PASSWORD`. La prueba crea y completa pedidos reales de esa base.
+`test/order-tracking.test.ts` se activa al definir `TRACKING_TEST_ORIGIN`. Usa una instalación desechable con PostgreSQL real, catálogo de ejemplo, tienda abierta y un origen HTTPS que coincida con `ADMIN_ORIGIN`. Si la API local recibe HTTP detrás de un origen HTTPS, define ese origen en `TRACKING_TEST_ADMIN_ORIGIN`. Configura también `TRACKING_TEST_USER` y `TRACKING_TEST_PASSWORD`. La prueba crea y completa pedidos reales de esa base.

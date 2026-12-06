@@ -28,7 +28,13 @@ export async function createOrder(repository: OrderRepository, pickup: Pickup, t
   const trackingHash = digest(token)
   const payloadHash = digest(JSON.stringify([
     input.mode, input.customer, input.address, input.notes, input.paymentMethod,
-    input.items.map(item => [item.productId, item.presentationId, item.quantity, item.expectedPriceCents, item.sauces]),
+    input.items.map(item => {
+      const base = [item.productId, item.presentationId, item.quantity, item.expectedPriceCents, item.sauces]
+      const note = item.note?.trim() ?? ''
+      const addons = (item.addons ?? []).map(a => [a.productId, a.presentationId, a.expectedPriceCents])
+      // Keep the original hash for requests saved before notes and add-ons.
+      return note || addons.length ? [...base, note, addons] : base
+    }),
   ]))
 
   let order = await repository.findRequest(requestHash)
@@ -54,5 +60,5 @@ export async function createOrder(repository: OrderRepository, pickup: Pickup, t
     trackingToken = oldToken
   }
   const { message, payment, whatsappPhone } = order.details
-  return { order_id: order.order_id, tracking_token: trackingToken, message, payment, whatsappPhone }
+  return { order_id: order.order_id, short_code: order.short_code, tracking_token: trackingToken, message, payment, whatsappPhone }
 }
