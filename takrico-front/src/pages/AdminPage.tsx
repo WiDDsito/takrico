@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { money, slug } from '../shared/format'
 import type { Store } from '../features/store/types'
-import { menuCategories } from '../features/catalog/categories'
+import { orderedCategories } from '../features/catalog/categories'
 import { CategoryFilters } from '../features/catalog/CategoryFilters'
 import type { AdminProduct } from '../features/catalog-admin/types'
 import { getAdminStore, updateStore } from '../features/store/service'
@@ -132,11 +132,7 @@ export function Dashboard() {
   if (session === 'error') return <main className="shell"><p role="alert">El dashboard no está disponible.</p><button onClick={() => void checkSession()}>Reintentar</button></main>
   if (session !== 'ready' || !store) return <main className="shell">Panel no disponible.</main>
 
-  const productCategories = [...new Set(products.map(product => product.category))]
-  const categories = [
-    ...menuCategories.filter(option => productCategories.includes(option)),
-    ...productCategories.filter(option => !menuCategories.includes(option)).sort((a, b) => a.localeCompare(b, 'es')),
-  ]
+  const categories = orderedCategories(products)
   const search = slug(query)
   const filtered = products.filter(product =>
     (!category || product.category === category) &&
