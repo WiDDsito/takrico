@@ -1,19 +1,34 @@
 import type { EventEmitter } from 'node:events'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { advanceOrderStatus } from '../application/advance-order-status.ts'
+import { createManualOrder } from '../application/create-manual-order.ts'
+import type { ManualOrderInput } from '../application/create-manual-order.ts'
 import { createOrder } from '../application/create-order.ts'
 import type { OrderInput, Pickup } from '../application/create-order.ts'
+import { getOrderByCode } from '../application/get-order-by-code.ts'
 import { getOrderStatus } from '../application/get-order-status.ts'
 import { listOrders } from '../application/list-orders.ts'
 import type { OrderFilters, OrderRepository } from '../application/order-repository.ts'
 import { orderStatuses } from '../domain/order.ts'
 import type { OrderStatus } from '../domain/order.ts'
 import { authorizeRole } from './iam.ts'
+import { createRateLimiter } from './rate-limit.ts'
 import { requireMutationOrigin } from './request-origin.ts'
 import { object, pickupSchema } from './schemas.ts'
 
 const mode = { enum: ['pickup', 'delivery'] }
 const uuid = { type: 'string', format: 'uuid' }
+const manualOrderSchema = {
+  ...object({
+    mode,
+    customer: { type: 'string', minLength: 1, maxLength: 80 },
+    summary: { type: 'string', minLength: 1, maxLength: 400 },
+    total_cents: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+    address: { type: 'string', maxLength: 250 },
+    notes: { type: 'string', maxLength: 400 },
+  }),
+  required: ['mode', 'customer', 'summary'],
+}
 
 function stream(reply: FastifyReply, events: EventEmitter, room: string, expires?: number) {
   reply.hijack()
@@ -86,6 +101,24 @@ export function registerOrders(app: FastifyInstance, dependencies: Dependencies)
     return reply.code(201).send(result)
   })
 
+  const shortTrackingLimit = createRateLimiter({ limit: 30, windowMs: 60_000 })
+  const shortTrackingOptions = {
+    async onRequest(request: FastifyRequest, reply: FastifyReply) {
+      if (!shortTrackingLimit.take(request.ip)) {
+        return reply.header('Retry-After', '60').code(429).send({ code: 'TOO_MANY_REQUESTS' })
+      }
+    },
+  }
+  app.get<{ Params: { code: string } }>('/orders/track/:code', shortTrackingOptions, async (request, reply) => {
+    const order = await getOrderByCode(repository, request.params.code)
+    return order ?? reply.code(404).send({ code: 'ORDER_NOT_FOUND' })
+  })
+  app.get<{ Params: { code: string } }>('/orders/track/:code/events', shortTrackingOptions, async (request, reply) => {
+    const order = await getOrderByCode(repository, request.params.code)
+    if (!order) return reply.code(404).send({ code: 'ORDER_NOT_FOUND' })
+    return openStream(reply, order.order_id)
+  })
+
   const schema = { params: object({ id: uuid }) }
   app.get<{ Params: { id: string } }>('/orders/:id', { schema }, async (request, reply) => {
     const order = await getOrderStatus(repository, request.params.id, request.headers['x-tracking-token'])
@@ -104,14 +137,22 @@ export function registerOrders(app: FastifyInstance, dependencies: Dependencies)
     admin.get<{ Querystring: OrderFilters & { page?: string } }>('/', {
       preHandler: read,
       schema: { querystring: { type: 'object', additionalProperties: false, properties: {
-        status: { enum: orderStatuses }, mode, page: { type: 'string', pattern: '^[0-9]{1,6}$' },
+        status: { enum: [...orderStatuses, 'active'] }, mode, page: { type: 'string', pattern: '^[0-9]{1,6}$' },
       } } },
     }, async request => listOrders(repository, request.query, Number(request.query.page ?? 0)))
     admin.get('/events', { preHandler: read }, async (request, reply) => {
       return openStream(reply, 'all', request.identity!.exp)
     })
+    const write = authorizeRole(['ADMIN'], 'orders:update_status')
+    admin.post<{ Body: ManualOrderInput }>('/manual', {
+      preHandler: write,
+      schema: { body: manualOrderSchema },
+    }, async (request, reply) => {
+      const result = await createManualOrder(repository, request.body)
+      return reply.code('code' in result ? 400 : 201).send(result)
+    })
     admin.patch<{ Params: { id: string }; Body: { status: OrderStatus } }>('/:id/status', {
-      preHandler: authorizeRole(['ADMIN'], 'orders:update_status'),
+      preHandler: write,
       schema: { ...schema, body: object({ status: { enum: orderStatuses } }) },
     }, async (request, reply) => {
       const order = await advanceOrderStatus(repository, request.params.id, request.body.status)
