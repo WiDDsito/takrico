@@ -81,7 +81,8 @@ Las invitaciones vencen en 24 horas y se consumen una vez. Si llevan un correo, 
 | `POST /api/admin/media` | Carga una imagen binaria de hasta 8 MiB. Admite JPEG, PNG, WebP, AVIF y HEIF/HEIC si el decodificador lee el archivo. Guarda como WebP y devuelve `201 {imageUrl}` o `415 INVALID_IMAGE`. |
 | `GET /api/admin/orders` | Requiere `orders:read_all`. Admite `status`, `mode` y `page` desde cero. Devuelve hasta 50 pedidos y `more`. |
 | `GET /api/admin/orders/events` | SSE de cambios de pedidos. Requiere `orders:read_all`. |
-| `POST /api/admin/orders/manual` | Requiere `orders:update_status`. Recibe `mode`, `customer`, `summary` y opcionalmente `total_cents`, `address` y `notes`. El delivery exige dirección. Devuelve `201 {order_id, short_code}`. |
+| `GET /api/admin/orders/sales` | Reporte de pedidos entregados. Requiere `orders:read_all`. Admite `period=day\|week\|month\|year` (día por defecto) y agrupa por fecha de creación en hora de Lima. |
+| `POST /api/admin/orders/manual` | Requiere `orders:update_status`. Recibe `mode`, `customer`, `summary` y `total_cents`. Acepta `address` y `notes`. El delivery exige dirección. Devuelve `201 {order_id, short_code}`. |
 | `PATCH /api/admin/orders/:id/status` | Requiere `orders:update_status`. Recibe `{status}` y devuelve el estado actualizado o `409 INVALID_TRANSITION`. |
 
 Los campos de foto admiten un enlace HTTPS, un enlace `/api/media/:id` o `null`.

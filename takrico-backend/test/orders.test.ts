@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { NewOrder, OrderRepository } from '../src/application/order-repository.ts'
 import type { OrderInput } from '../src/application/create-order.ts'
+import { summarizeSales } from '../src/application/get-sales.ts'
 import type { PaymentMethod } from '../src/application/prepare-pickup.ts'
 import { generateShortCode } from '../src/domain/order.ts'
 import type { OrderMode, OrderStatus, OrderStatusView } from '../src/domain/order.ts'
@@ -58,6 +59,14 @@ function setup() {
         (!status || (status === 'active' ? order.status !== 'ENTREGADO' : order.status === status)))
       return (status === 'active' ? records : records.reverse()).slice(offset, offset + limit)
         .map(order => ({ ...order, total_cents: order.totalCents }))
+    },
+    async getSales(period) {
+      // Test orders are created in the current period.
+      const rows = [...orders.values()].reverse().filter(order => order.status === 'ENTREGADO').map(order => ({
+        order_id: order.order_id, short_code: order.short_code, customer: order.customer, mode: order.mode,
+        total_cents: order.totalCents, created_at: order.created_at, summary: order.details.message, bucket: '00:00',
+      }))
+      return summarizeSales(period, rows)
     },
     async getState(id) {
       return findById(id) ?? null
@@ -214,7 +223,7 @@ test('short tracking shares a per-IP limit across snapshots and streams', async 
 test('manual orders require mutation permission and valid details', async t => {
   const { app, orders } = setup()
   t.after(() => app.close())
-  const payload = { mode: 'pickup', customer: '  Alex  ', summary: '  2 chaufa  ' }
+  const payload = { mode: 'pickup', customer: '  Alex  ', summary: '  2 chaufa  ', total_cents: 1650 }
   const submit = (headers: Record<string, string>, body: Record<string, unknown> = payload) =>
     app.inject({ method: 'POST', url: '/api/admin/orders/manual', headers, payload: body })
   const auth = { origin, authorization: 'Bearer admin-test' }
@@ -222,7 +231,7 @@ test('manual orders require mutation permission and valid details', async t => {
   assert.equal((await submit({ authorization: auth.authorization })).statusCode, 403)
   assert.equal((await submit({ origin, authorization: 'Bearer read-test' })).statusCode, 403)
   for (const invalid of [{ customer: ' ' }, { summary: ' ' }, { mode: 'delivery', address: ' ' },
-    { total_cents: -1 }, { total_cents: 3.5 }]) {
+    { total_cents: undefined }, { total_cents: -1 }, { total_cents: 3.5 }]) {
     assert.equal((await submit(auth, { ...payload, ...invalid })).statusCode, 400)
   }
   assert.equal(orders.size, 0)
@@ -235,7 +244,7 @@ test('manual orders require mutation permission and valid details', async t => {
   assert.equal(record.status, 'RECIBIDO')
   assert.equal(record.customer, 'Alex')
   assert.equal(record.details.message, '2 chaufa')
-  assert.equal(record.totalCents, 0)
+  assert.equal(record.totalCents, 1650)
 })
 
 test('personalized lines quote per-unit add-ons and format the kitchen message', async t => {
@@ -289,4 +298,44 @@ test('the active queue lists pending orders in arrival order and keeps delivered
   assert.deepEqual(await list('?status=active'), ids.slice(1))
   assert.deepEqual(await list('?status=ENTREGADO'), ids.slice(0, 1))
   assert.deepEqual(await list(), [...ids].reverse())
+})
+
+test('sales requires an admin session and reports only delivered orders', async t => {
+  const { app } = setup()
+  t.after(() => app.close())
+  const url = '/api/admin/orders/sales'
+  assert.equal((await app.inject({ url: url + '?period=day' })).statusCode, 401)
+  const headers = { origin, authorization: 'Bearer admin-test' }
+  assert.equal((await app.inject({ url: url + '?period=quarter', headers })).statusCode, 400)
+
+  async function manual(customer: string, total_cents: number, mode: OrderMode) {
+    const response = await app.inject({
+      method: 'POST', url: '/api/admin/orders/manual', headers,
+      payload: { mode, customer, address: 'Calle 1', summary: 'Ají y limón', total_cents },
+    })
+    assert.equal(response.statusCode, 201)
+    return response.json()
+  }
+  const advance = (id: string, status: OrderStatus) => app.inject({
+    method: 'PATCH', url: '/api/admin/orders/' + id + '/status', headers, payload: { status },
+  })
+
+  const pickup = await manual('Ana', 1299, 'pickup')
+  const delivery = await manual('Ángel', 1700, 'delivery')
+  const preparing = await manual('En preparación', 900, 'pickup')
+  await manual('Recibido', 800, 'delivery')
+  assert.equal((await advance(preparing.order_id, 'EN_PREPARACION')).statusCode, 200)
+  for (const [order, middle] of [[pickup, 'LISTO_PARA_RECOGER'], [delivery, 'EN_CAMINO']] as const) {
+    for (const status of ['EN_PREPARACION', middle, 'ENTREGADO'] as const) {
+      assert.equal((await advance(order.order_id, status)).statusCode, 200)
+    }
+  }
+  const response = await app.inject({ url, headers: { authorization: 'Bearer read-test' } })
+  assert.equal(response.statusCode, 200)
+  assert.equal(response.headers['cache-control'], 'no-store')
+  const { period, total_cents, orders_count, avg_ticket_cents, pickup_cents, delivery_cents, orders } = response.json()
+  assert.deepEqual({ period, total_cents, orders_count, avg_ticket_cents, pickup_cents, delivery_cents },
+    { period: 'day', total_cents: 2999, orders_count: 2, avg_ticket_cents: 1500, pickup_cents: 1299, delivery_cents: 1700 })
+  assert.deepEqual(new Set(orders.map((order: OrderStatusView) => order.order_id)), new Set([pickup.order_id, delivery.order_id]))
+  assert.ok(orders.every((order: { summary: string }) => order.summary === 'Ají y limón'))
 })
