@@ -159,7 +159,6 @@ legend { font-weight: 750; padding: 0 .25rem; }
   .presentation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
   button, .primary { transition: background-color 150ms, color 150ms; }
 }
 
@@ -212,7 +211,7 @@ legend { font-weight: 750; padding: 0 .25rem; }
 .cart-launch {left:50%;right:auto;bottom:max(1rem,env(safe-area-inset-bottom));translate:-50% 0;white-space:nowrap;gap:.6rem;padding:.45rem 1rem}
 .drawer:not([open]) {display:none}.cancel-order {margin-top:.8rem}
 .contact p {margin:.4rem 0}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hours-state.on i{animation:open-glow 1.8s ease-out infinite}@keyframes open-glow{0%{box-shadow:0 0 0 0 #77ee9966}100%{box-shadow:0 0 0 9px transparent}}}
+@media(prefers-reduced-motion:no-preference){.hours-state.on i{animation:open-glow 1.8s ease-out infinite}@keyframes open-glow{0%{box-shadow:0 0 0 0 #77ee9966}100%{box-shadow:0 0 0 9px transparent}}}
 
 .catalog-frame {background:var(--paper,#fcf7ed);min-height:100svh}
 .night {position:relative;isolation:isolate;background:#17110e;overflow:hidden}
