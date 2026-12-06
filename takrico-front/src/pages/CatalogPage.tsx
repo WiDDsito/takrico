@@ -4,12 +4,12 @@ import { useMenuMotion } from '../features/catalog/useMenuMotion'
 import { defaultOpening, defaultClosing, displayHour } from '../features/store/hours'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, json } from '../api/client'
-import { money, slug, whatsapp } from '../shared/format'
+import { money, whatsapp } from '../shared/format'
 import { getMenu } from '../features/catalog/service'
 import { getStore } from '../features/store/service'
 import { remember } from '../features/orders/orders'
 import { useCart } from '../features/pickup/useCart'
-import { categoryLabel, menuCategories } from '../features/catalog/categories'
+import { categoriesWithoutAddons, categoryLabel, menuCategories, orderedCategories } from '../features/catalog/categories'
 import { CategoryFilters } from '../features/catalog/CategoryFilters'
 import { ProductEntry } from '../features/catalog/ProductEntry'
 import { Hero, Featured } from '../features/catalog/Showcase'
@@ -21,6 +21,10 @@ const payments: { id: Payment; label: string }[] = [
   { id: 'in_store', label: 'Al recoger' }, { id: 'yape', label: 'Yape' }, { id: 'plin', label: 'Plin' },
 ]
 
+function searchText(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
 function itemUnitPrice(item: Item) {
   return item.expectedPriceCents + (item.addons ?? []).reduce((sum, addon) => sum + addon.expectedPriceCents, 0)
 }
@@ -31,7 +35,7 @@ export function MenuPage() {
   const [ready, setReady] = useState(false)
   const [store, setStore] = useState<Store>()
   const [menu, setMenu] = useState<Menu>()
-  const [category, setCategory] = useState(menuCategories[0])
+  const [selectedCategory, setCategory] = useState(menuCategories[0])
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState('')
   const [items, setItems] = useCart()
@@ -63,9 +67,16 @@ export function MenuPage() {
   useEffect(() => { void load() }, [])
 
   const products = menu?.products ?? []
+  const visibleCategories = orderedCategories(products)
+  const category = visibleCategories.includes(selectedCategory) ? selectedCategory : visibleCategories[0] ?? ''
+  const extras = products.filter(product => product.category === 'Adicionales')
+  const term = searchText(query.trim())
+  const matches = products.filter(product => {
+    if (!term) return product.category === category
+    const fields = [product.name, product.category, categoryLabel(product.category), product.description ?? '']
+    return searchText(fields.join(' ')).includes(term)
+  })
   useMenuMotion(category, query, products.length)
-  const matches = products.filter((product) => (!category || product.category === category) &&
-    (!query.trim() || slug(product.name + ' ' + product.category).includes(slug(query))))
   const total = items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0)
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0)
 
@@ -137,7 +148,7 @@ export function MenuPage() {
             const product = latest.products.find(({ id }) => id === item.productId)
             const size = product?.presentations.find(({ id }) => id === item.presentationId)
             if (!product || !size) return []
-            const addons = item.addons?.flatMap(addon => {
+            const addons = categoriesWithoutAddons.has(product.category) ? undefined : item.addons?.flatMap(addon => {
               const extra = latest.products.find(p => p.id === addon.productId && p.category === 'Adicionales')
               const option = extra?.presentations.find(p => p.id === addon.presentationId)
               return option ? [{ ...addon, expectedPriceCents: option.priceCents }] : []
@@ -145,6 +156,7 @@ export function MenuPage() {
             return [{ ...item, addons, expectedPriceCents: size.priceCents,
               sauces: item.sauces.filter(sauce => product.sauces.includes(sauce)) }]
           }))
+          setCheckoutError('Actualizamos tu carrito con la carta vigente. Revisa los productos, precios y adicionales antes de volver a enviar.')
         }
       }
     } finally {
@@ -174,6 +186,7 @@ export function MenuPage() {
       }} />
       <section id="carta" className="paper"><div className="shell">
       <h2 className="menu-title">La carta</h2>
+      {!items.length && checkoutError && <p className="message" role="alert">{checkoutError}</p>}
       {store?.menuImageUrl && <img className="local-photo" src={store.menuImageUrl} alt="Carta del local" loading="lazy" />}
       {error && <div role="alert" className="message">{error} <button onClick={() => void load()}>Reintentar</button></div>}
       {
@@ -183,15 +196,15 @@ export function MenuPage() {
               <label className="search"><span className="visually-hidden">Buscar en la carta</span>
                 <input value={query} placeholder="Buscar en la carta" type="search" onChange={(event) => setQuery(event.target.value)} />
               </label>
-              <CategoryFilters categories={menuCategories} selected={category} onSelect={setCategory} />
+              <CategoryFilters categories={visibleCategories} selected={category} onSelect={setCategory} />
             </div>
             {!matches.length && <p>No encontramos productos{query ? ' para esa búsqueda' : ''}.</p>}
-            {menuCategories.map((group) => {
+            {visibleCategories.map((group) => {
               const filtered = matches.filter((product) => product.category === group)
               return filtered.length ? <section className="menu-group" key={group}>
                 <h2>{categoryLabel(group)}</h2>
                 {filtered.map((product) => <ProductEntry key={product.id} product={product} open={true}
-                  selected={selected === product.id} select={() => setSelected(selected === product.id ? '' : product.id)} add={add} extras={['Adicionales','Bebidas'].includes(product.category) ? [] : products.filter(p => p.category === 'Adicionales')} />)}
+                  selected={selected === product.id} select={() => setSelected(selected === product.id ? '' : product.id)} add={add} extras={categoriesWithoutAddons.has(product.category) ? [] : extras} />)}
               </section> : null
             })}
           </section>
