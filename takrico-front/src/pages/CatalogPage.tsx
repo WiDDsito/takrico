@@ -165,7 +165,13 @@ export function MenuPage() {
         {receipt.shortCode && <p>Código de seguimiento <strong>{receipt.shortCode}</strong></p>}
         <a href={'/mi-pedido#'+receipt.code}>Seguir mi pedido</a> · <a href={receipt.whatsappUrl}>Abrir WhatsApp</a></section>}
       {ready && <div className="catalog-content">
-      <Featured products={products} choose={(p) => { setQuery(''); setCategory(p.category); setSelected(p.id); requestAnimationFrame(() => document.getElementById(p.id)?.scrollIntoView()) }} />
+      <Featured products={products} choose={(p) => {
+        setQuery('')
+        setCategory(p.category)
+        setSelected(p.id)
+        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        requestAnimationFrame(() => document.getElementById(p.id)?.scrollIntoView({ behavior, block: 'nearest' }))
+      }} />
       <section id="carta" className="paper"><div className="shell">
       <h2 className="menu-title">La carta</h2>
       {store?.menuImageUrl && <img className="local-photo" src={store.menuImageUrl} alt="Carta del local" loading="lazy" />}
