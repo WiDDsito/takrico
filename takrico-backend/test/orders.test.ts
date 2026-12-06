@@ -27,7 +27,7 @@ const context = {
   }] },
 }
 
-function setup() {
+function setup(pickupContext = context) {
   const orders = new Map<string, NewOrder & OrderStatusView & { short_code: string | null }>()
   const findById = (id: string) => [...orders.values()].find(order => order.order_id === id)
   function publicView({ order_id, status, mode, created_at, updated_at }: OrderStatusView): OrderStatusView {
@@ -78,8 +78,8 @@ function setup() {
       return publicView(order)
     },
   }
-  const pickup = { getContext: async () => context, transfer: { phone: '+51900000000', holder: null } }
-  const app = buildApp({ menuRepository: { getMenu: async () => context.menu }, pickup })
+  const pickup = { getContext: async () => pickupContext, transfer: { phone: '+51900000000', holder: null } }
+  const app = buildApp({ menuRepository: { getMenu: async () => pickupContext.menu }, pickup })
   const authenticateJWT = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!['Bearer admin-test', 'Bearer read-test'].includes(req.headers.authorization ?? '')) {
       return reply.code(401).send({ code: 'ADMIN_SESSION_REQUIRED' })
@@ -338,4 +338,37 @@ test('sales requires an admin session and reports only delivered orders', async 
     { period: 'day', total_cents: 2999, orders_count: 2, avg_ticket_cents: 1500, pickup_cents: 1299, delivery_cents: 1700 })
   assert.deepEqual(new Set(orders.map((order: OrderStatusView) => order.order_id)), new Set([pickup.order_id, delivery.order_id]))
   assert.ok(orders.every((order: { summary: string }) => order.summary === 'Ají y limón'))
+})
+
+test('orders and quotes reject saved add-ons after a product moves to a category without extras', async t => {
+  const categories = ['Menú Oriental', 'Alitas', 'Bebidas', 'Adicionales']
+  const products = categories.map((category, index) => ({
+    ...context.menu.products[0]!, id: 'restricted-' + index, category,
+  }))
+  const { app, orders } = setup({ ...context, menu: { ...context.menu, products: [...context.menu.products, ...products] } })
+  t.after(() => app.close())
+
+  for (const product of products) {
+    const payload = input('pickup')
+    const item = { ...payload.items[0]!, productId: product.id }
+    payload.items = [{
+      ...item, addons: [{ productId: 'queso', presentationId: 'extra', expectedPriceCents: 200 }],
+    }]
+    const quote = await app.inject({
+      method: 'POST', url: '/api/pickup/prepare',
+      payload: { paymentMethod: payload.paymentMethod, items: payload.items },
+    })
+    assert.equal(quote.statusCode, 409, product.category)
+    assert.equal(quote.json().code, 'MENU_CHANGED')
+    const rejected = await create(app, payload)
+    assert.equal(rejected.statusCode, 409, product.category)
+    assert.equal(rejected.json().code, 'MENU_CHANGED')
+  }
+  assert.equal(orders.size, 0)
+
+  const corrected = input('pickup')
+  corrected.items = [{ ...corrected.items[0]!, productId: products[0]!.id }]
+  const accepted = await create(app, corrected)
+  assert.equal(accepted.statusCode, 201)
+  assert.equal(orders.size, 1)
 })
