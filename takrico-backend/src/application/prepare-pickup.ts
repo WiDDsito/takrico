@@ -23,6 +23,8 @@ export interface PickupContext {
 
 export type { PaymentDetails } from '../domain/order.ts'
 
+const categoriesWithoutAddons = new Set(['Adicionales', 'Bebidas', 'Alitas', 'Menú Oriental'])
+
 const paymentLabels = { in_store: 'Al llegar al local', yape: 'Yape', plin: 'Plin' }
 
 interface QuoteRequest extends PickupRequest {
@@ -53,7 +55,8 @@ export function quoteOrder(
     if (!product || !presentation || item.sauces.some((sauce) => !product.sauces.includes(sauce))) {
       return { code: 'MENU_CHANGED' } as const
     }
-    if (item.expectedPriceCents !== presentation.priceCents) {
+    if (item.expectedPriceCents !== presentation.priceCents ||
+        (item.addons?.length && categoriesWithoutAddons.has(product.category))) {
       return { code: 'MENU_CHANGED' } as const
     }
 
