@@ -33,7 +33,9 @@ interface AppDependencies {
 export function buildApp({ menuRepository, logger = false, store, pickup, production, media, trustProxy }: AppDependencies) {
   const app = Fastify({
     logger: logger ? { serializers: { req(request) {
-      return { method: request.method, url: request.url?.replace(/(invitations\/validate\/)[^?/]*/, '$1[redacted]') }
+      return { method: request.method, url: request.url
+        ?.replace(/(invitations\/validate\/)[^?/]*/, '$1[redacted]')
+        .replace(/(\/orders\/track\/)[^?/]+/, '$1[redacted]') }
     } } } : false,
     trustProxy,
     bodyLimit: 64 * 1024,

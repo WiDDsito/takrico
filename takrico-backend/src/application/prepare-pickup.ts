@@ -11,6 +11,8 @@ export interface PickupRequest {
     expectedPriceCents: number
     quantity: number
     sauces: string[]
+    note?: string
+    addons?: Array<{ productId: string; presentationId: string; expectedPriceCents: number }>
   }>
 }
 
@@ -41,7 +43,9 @@ export function quoteOrder(
 ) {
   if (!store.isOpen) return { code: 'STORE_CLOSED' } as const
 
-  const lines = []
+  const lines: string[] = []
+  const numbered = order.items.length > 1 ||
+    order.items.some(item => item.sauces.length || item.addons?.length || item.note?.trim())
   let totalCents = 0
   for (const item of order.items) {
     const product = menu.products.find(({ id }) => id === item.productId)
@@ -53,11 +57,29 @@ export function quoteOrder(
       return { code: 'MENU_CHANGED' } as const
     }
 
-    const subtotal = presentation.priceCents * item.quantity
+    const addons: string[] = []
+    let addonsTotalCents = 0
+    for (const addon of item.addons ?? []) {
+      const extra = menu.products.find(product => product.id === addon.productId && product.category === 'Adicionales')
+      const option = extra?.presentations.find(({ id }) => id === addon.presentationId)
+      if (!extra || !option || option.priceCents !== addon.expectedPriceCents) {
+        return { code: 'MENU_CHANGED' } as const
+      }
+      addonsTotalCents += option.priceCents
+      addons.push(extra.name + ' (+' + soles(option.priceCents) + ')')
+    }
+
+    const subtotal = (presentation.priceCents + addonsTotalCents) * item.quantity
     totalCents += subtotal
     const label = presentation.label ? ' (' + presentation.label + ')' : ''
-    const sauces = item.sauces.length ? ' · Cremas: ' + item.sauces.join(', ') : ''
-    lines.push(item.quantity + ' × ' + product.name + label + sauces + ' · ' + soles(subtotal))
+    const prefix = numbered ? '*' + (lines.length + 1) + '.* ' : ''
+    const note = item.note?.trim()
+    lines.push([
+      prefix + item.quantity + ' × ' + product.name + label + ' — ' + soles(subtotal),
+      item.sauces.length ? '   • Cremas: ' + item.sauces.join(', ') : '',
+      addons.length ? '   • Adicionales: ' + addons.join(', ') : '',
+      note ? '   • Nota: ' + note : '',
+    ].filter(Boolean).join('\n'))
   }
 
   const contact = []
@@ -67,10 +89,12 @@ export function quoteOrder(
   const fulfillment = order.mode === 'delivery' ? 'delivery' : 'recojo'
   const message = [
     'Hola, Ta K Rico. Este es mi pedido para ' + fulfillment + ':',
-    ...lines,
+    '',
+    lines.join('\n\n'),
     ...contact,
-    'Total: ' + soles(totalCents),
-    'Pago: ' + paymentLabels[order.paymentMethod],
+    '',
+    '*Total:* ' + soles(totalCents),
+    '*Pago:* ' + paymentLabels[order.paymentMethod],
   ].join('\n')
 
   const whatsappUrl = 'https://wa.me/' + store.whatsappPhone.slice(1) +

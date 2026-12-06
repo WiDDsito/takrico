@@ -46,10 +46,18 @@ export const pickupSchema = object({
   paymentMethod: { type: 'string', enum: ['in_store', 'yape', 'plin'] },
   items: {
     type: 'array', minItems: 1, maxItems: 20,
-    items: object({
-      productId: idSchema, presentationId: idSchema, expectedPriceCents: price,
-      quantity: { type: 'integer', minimum: 1, maximum: 20 }, sauces,
-    }),
+    items: {
+      ...object({
+        productId: idSchema, presentationId: idSchema, expectedPriceCents: price,
+        quantity: { type: 'integer', minimum: 1, maximum: 20 }, sauces,
+        note: { type: 'string', maxLength: 80 },
+        addons: {
+          type: 'array', maxItems: 10,
+          items: object({ productId: idSchema, presentationId: idSchema, expectedPriceCents: price }),
+        },
+      }),
+      required: ['productId', 'presentationId', 'expectedPriceCents', 'quantity', 'sauces'],
+    },
   },
 })
 
