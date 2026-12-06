@@ -2,12 +2,20 @@ import pg from 'pg'
 import type { Pool } from 'pg'
 import { generateShortCode } from '../domain/order.ts'
 import type { OrderRecord, OrderStatusView } from '../domain/order.ts'
-import type { OrderRepository, OrderSubmission } from '../application/order-repository.ts'
+import { summarizeSales } from '../application/get-sales.ts'
+import type { OrderRepository, OrderSubmission, SalesOrderItem, SalesPeriod } from '../application/order-repository.ts'
 
 const statusFields = 'id AS order_id, status, mode, created_at, updated_at'
 const publicFields = statusFields + ', short_code'
 const submissionFields = 'id AS order_id, short_code, payload_hash AS "payloadHash", tracking_hash AS "trackingHash", details'
 const maxCodeAttempts = 5
+const salesTimeZone = 'America/Lima'
+const salesWindows = {
+  day: { unit: 'day', daysBack: 0, label: 'HH24:00' },
+  week: { unit: 'day', daysBack: 6, label: 'YYYY-MM-DD' },
+  month: { unit: 'month', daysBack: 0, label: 'YYYY-MM-DD' },
+  year: { unit: 'year', daysBack: 0, label: 'YYYY-MM' },
+} satisfies Record<SalesPeriod, { unit: string; daysBack: number; label: string }>
 
 export function postgresOrderRepository(pool: Pool): OrderRepository {
   async function findRequest(requestHash: string) {
@@ -63,6 +71,22 @@ export function postgresOrderRepository(pool: Pool): OrderRepository {
           AND ($3::text IS NULL OR mode = $3)
         ORDER BY ${orderBy} LIMIT $4 OFFSET $5`, [statusFilter, activeOnly, mode, limit, offset])
       return rows
+    },
+    async getSales(period) {
+      const { unit, daysBack, label } = salesWindows[period]
+      const { rows } = await pool.query<SalesOrderItem & { bucket: string }>(`
+        SELECT id AS order_id, short_code, customer, mode, total_cents::float8, created_at,
+          COALESCE(details->>'message', '') AS summary,
+          to_char(created_at AT TIME ZONE $1::text, $4) AS bucket
+        FROM orders
+        WHERE status = 'ENTREGADO'
+          AND created_at >= (
+            (date_trunc($2, CURRENT_TIMESTAMP AT TIME ZONE $1::text) - make_interval(days => $3))
+            AT TIME ZONE $1::text
+          )
+          AND created_at <= CURRENT_TIMESTAMP
+        ORDER BY created_at DESC, id`, [salesTimeZone, unit, daysBack, label])
+      return summarizeSales(period, rows)
     },
     async getState(id) {
       const { rows } = await pool.query<Pick<OrderStatusView, 'mode' | 'status'>>(
